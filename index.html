@@ -20,6 +20,13 @@
     - Test pads only receive: the chips' output signals are shown running to them; nothing on the page is injected from outside.
 -->
 <title>Arsenii Kuzin · Full-Stack &amp; Embedded SW Developer</title>
+<script>   /* the theme before the first paint: the one chosen on an earlier visit (browser storage), or #light / #dark in the address for this visit */
+  try { const ok = ["auto", "light", "dark"], h = location.hash.slice(1), s = localStorage.getItem("theme");
+    document.documentElement.dataset.theme = ok.includes(h) ? h : ok.includes(s) ? s : "auto"; } catch (e) {}
+</script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f3f1">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <meta name="description" content="Arsenii Kuzin (SenMorgan): full-stack and embedded software developer from Brno. Edge + cloud systems, ESP32 firmware, Home Assistant and open source.">
 <link rel="canonical" href="https://morgans.cz/">
 <meta property="og:type" content="profile">
@@ -32,7 +39,7 @@
 <meta property="og:image:alt" content="Arsenii Kuzin">
 <meta name="twitter:card" content="summary">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3EAK%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* Onest (SIL Open Font License 1.1, fonts/OFL.txt), served from this folder: no request to a third party and no swap between two fonts.
@@ -76,7 +83,10 @@
     }
   }
   * { box-sizing: border-box; }
-  html { background: var(--board); }
+  /* the browser's own parts (scrollbars, form controls, the canvas before the page paints) follow the theme, not only the system */
+  :root { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { :root[data-theme="auto"] { color-scheme: dark; } }
+  html { background: var(--board); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* no font boost on a phone turned sideways */
   body { margin: 0; color: var(--text); font: 400 1rem/1.65 Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --cw: 880px; }
   /* sized in px by the script (the layout viewport); anchored top-left, so a resize crops it until the new board is drawn, never stretches it */
   #bg { position: fixed; left: 0; top: 0; z-index: 0; opacity: 0; transition: opacity .3s ease-out; }
@@ -185,7 +195,7 @@
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<a target="_blank" rel="noopener noreferrer" id="board-title" href="https://morgans.cz" aria-label="morgans.cz (the board's title)"></a>
+<a id="board-title" href="https://morgans.cz/" target="_self" aria-label="morgans.cz (the board's title)"></a>
 <div id="scrim"></div>
 <div class="page">
   <button class="theme" type="button" aria-label="Theme"><span class="ico" aria-hidden="true">
@@ -2014,7 +2024,7 @@ const unpackBoard = text => {
 
 // The finished board is kept in the browser, keyed by the board code's version (filled in by the build) and the viewport, so a
 // repeat visit draws it at once instead of routing it again. Only what drawing and the signals use is kept; at most 4 sizes.
-const BOARD_VER = "8e9a59b2a5", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"];
+const BOARD_VER = "38941a40d9", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"];
 const boardKey = () => "pcb7:" + BOARD_VER + ":" + VW + "x" + VH;
 function loadBoard() {
   try { const txt = localStorage.getItem(boardKey()); if (!txt) return false;
@@ -2025,7 +2035,7 @@ function saveBoard() {
   try { const o = {}; for (const k of KEEP) if (k in B) o[k] = B[k];
     o.traces = B.traces.map(t => { const { cells, ...r } = t; return r; });   // the grid cells only matter while routing
     const key = boardKey(), list = JSON.parse(localStorage.getItem("pcb7:list") || "[]").filter(k => k !== key && localStorage.getItem(k));
-    for (const k in localStorage) if (k.startsWith("pcb7:") && k !== "pcb7:list" && !k.startsWith("pcb7:" + BOARD_VER + ":")) localStorage.removeItem(k);   // an older board code
+    for (const k of Object.keys(localStorage)) if (k.startsWith("pcb6:") || k.startsWith("pcb7:") && k !== "pcb7:list" && !k.startsWith("pcb7:" + BOARD_VER + ":")) localStorage.removeItem(k);   // an older board code
     while (list.length >= 4) localStorage.removeItem(list.shift());
     localStorage.setItem(key, packBoard({ B: o, Gw, Gh, VAR, ids: netIds })); list.push(key); localStorage.setItem("pcb7:list", JSON.stringify(list));
   } catch (e) {} }   // full or blocked storage: the board is simply routed again next time
@@ -2051,7 +2061,7 @@ function rebuild() {
     // The best variant so far is cached (even if imperfect), so the next load builds once.
     // The board does not look at the page: plain text lets a press through (see bareAt); where a link or a card lies over a switch the
     // link wins there, as it does anyway once the page is scrolled. So nothing in the page can change the board.
-    const key = "pcb6:" + VW + "x" + VH; let hint = -1; try { hint = +(localStorage.getItem(key) ?? -1); } catch (e) {}
+    const key = "pcb7:" + BOARD_VER + ":v:" + VW + "x" + VH; let hint = -1; try { hint = +(localStorage.getItem(key) ?? -1); } catch (e) {}
     const N = VARS.length, first = hint >= 0 && hint < N ? hint : 0;
     const tries = hint >= 0 || innerWidth >= 1440 ? [first] : [first, (first + 1) % N].slice(0, Math.min(2, N));
     let best = null;
@@ -2073,17 +2083,17 @@ function rebuild() {
 const themeBtn = document.querySelector(".theme"), NEXT = { auto: "light", light: "dark", dark: "auto" },
   NAMES = { auto: "Auto", light: "Light", dark: "Dark" };
 // the scheme a theme shows: auto follows the system. A change that keeps it (dark → auto on a dark system, the system's own change
-// while a fixed theme is chosen) only updates the button and the address: no repaint, no transition, the signals run on
+// while a fixed theme is chosen) only updates the button: no repaint, no transition, the signals run on
 const scheme = t => t === "auto" ? (darkMq.matches ? "dark" : "light") : t;
 let shown = null;
 function setTheme(t) { root.dataset.theme = t; themeBtn.querySelector(".lbl").textContent = NAMES[t];
   themeBtn.setAttribute("aria-label", NAMES[t] + ", switch to " + NAMES[NEXT[t]].toLowerCase());
-  history.replaceState(null, "", "#" + t);
-  if (scheme(t) === shown) return; shown = scheme(t); readColours(); if (B) paint(); }
+  if (scheme(t) === shown) return; shown = scheme(t); readColours(); if (B) paint();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--board").trim(); }   // a phone's address bar in the board's colour
 let tellT, themePending = false;
 // the theme changes in a circle that grows from (x, y)
 function themeStart(x, y) {
-  const swap = () => setTheme(NEXT[root.dataset.theme]);
+  const swap = () => { setTheme(NEXT[root.dataset.theme]); try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} };   // remembered for the next visit
   if (reduce.matches || scheme(NEXT[root.dataset.theme]) === shown) swap();          // the same colours: no circle
   else if (document.startViewTransition) {
     const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -2123,8 +2133,8 @@ const grid = document.querySelector(".grid");
 grid.addEventListener("pointermove", e => { for (const c of grid.children) { const r = c.getBoundingClientRect();
   c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); } });
 
-const ht = location.hash.slice(1);
-root.dataset.theme = ["auto", "light", "dark"].includes(ht) ? ht : "auto";
+if (!["auto", "light", "dark"].includes(root.dataset.theme)) root.dataset.theme = "auto";   // set in <head> (storage or address)
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // an old #theme link: a clean address
 readColours(); setTheme(root.dataset.theme);
 if (!reduce.matches) { running = true; requestAnimationFrame(frame); }
 // the text and the cards appear at once; the board is routed right after the first paint, and fades in
