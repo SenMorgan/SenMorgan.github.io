@@ -2026,7 +2026,7 @@ const unpackBoard = text => {
 
 // The finished board is kept in the browser, keyed by the board code's version (filled in by the build) and the viewport, so a
 // repeat visit draws it at once instead of routing it again. Only what drawing and the signals use is kept; at most 4 sizes.
-const BOARD_VER = "8d0922b40a", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"];
+const BOARD_VER = "63c37b34c4", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"];
 const boardKey = () => "pcb7:" + BOARD_VER + ":" + VW + "x" + VH;
 function loadBoard() {
   try { const txt = localStorage.getItem(boardKey()); if (!txt) return false;
@@ -2139,9 +2139,11 @@ if (!["auto", "light", "dark"].includes(root.dataset.theme)) root.dataset.theme 
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // an old #theme link: a clean address
 readColours(); setTheme(root.dataset.theme);
 if (!reduce.matches) { running = true; requestAnimationFrame(frame); }
-// the text and the cards appear at once; the board is routed right after the first paint, and fades in
+// the text and the cards appear at once; the board is routed right after the first paint, and fades in. The fade starts a frame after the
+// build: started in the frame of a long build, it would be timed from that frame's start and be over at once
 const fontsOk = Promise.race([Promise.all([document.fonts.load('400 1em Onest'), document.fonts.load('700 1em Onest')]).catch(() => 0), new Promise(r => setTimeout(r, 1500))]);   // the text shows before the board is built (a long build would hold the font back)
-fontsOk.then(() => requestAnimationFrame(() => setTimeout(() => { rebuild(); ready = true; cv.classList.add("on"); if (reduce.matches) ctx.drawImage(base, 0, 0, W, H); }, 0)));
+fontsOk.then(() => requestAnimationFrame(() => setTimeout(() => { rebuild(); ready = true; if (reduce.matches) ctx.drawImage(base, 0, 0, W, H);
+  requestAnimationFrame(() => cv.classList.add("on")); }, 0)));
 })();
 </script>
 </body>
