@@ -2098,7 +2098,7 @@ const unpackBoard = text => {
 // The finished board travels as text: from the worker to the page, and into the browser's storage, so a repeat visit draws it at once
 // instead of routing it again. Only what drawing and the signals use is in it. Stored boards are keyed by the board code's version (filled in
 // by the build) and the viewport; at most 4 sizes are kept, each with the number of its layout variant (which saves a second try if the board itself did not fit).
-const BOARD_VER = "e817ffa796", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"], KEPT = 4;
+const BOARD_VER = "b2dd337c65", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"], KEPT = 4;
 const boardKey = (vw, vh) => "pcb7:" + BOARD_VER + ":" + vw + "x" + vh, hintKey = key => key.replace(/:(?=\d+x\d+$)/, ":v:");
 const stored = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 function boardText() { const o = {}; for (const k of KEEP) if (k in B) o[k] = B[k];
@@ -2264,7 +2264,8 @@ addEventListener("pointerdown", e => { if (e.button || !bare(e) || !btn) return;
 const release = id => { const n = down.get(id); if (!n) return; down.delete(id); if (!latched[n]) btn && btn.up(n); };
 addEventListener("pointerup", e => release(e.pointerId)); addEventListener("pointercancel", e => release(e.pointerId));
 addEventListener("blur", () => [...down.keys()].forEach(release));                  // a release outside the window must not leave the chip held
-addEventListener("pointermove", e => { root.style.cursor = bare(e) && swAt(e.clientX / VS, e.clientY / VS) ? "pointer" : "";
+// (not for a finger: Android Chrome tints whatever has the hand cursor when it is tapped, here the whole page)
+addEventListener("pointermove", e => { root.style.cursor = e.pointerType !== "touch" && bare(e) && swAt(e.clientX / VS, e.clientY / VS) ? "pointer" : "";
   if (e.pointerType === "mouse" && !e.buttons && down.size) [...down.keys()].forEach(release); });
 darkMq.addEventListener("change", () => setTheme(root.dataset.theme));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; wake(); } });
