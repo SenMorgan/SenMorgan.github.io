@@ -54,7 +54,7 @@
     --board: #f2f3f1; --pour: #e8eae6; --trace: #d4d8d2; --trace-edge: #c3c8c1;
     --pad: 206, 160, 66; --silk: 22, 24, 26; --copper: 196, 124, 58; --core: #ead7ae;
     --pulse: 22, 163, 84; --led: 34, 197, 94;
-    --text: #131a17; --muted: #56615c; --accent: #15803d; --accent-rgb: 21, 128, 61;
+    --text: #131a17; --muted: #56615c; --accent: #15803d; --link: #166534; --accent-rgb: 21, 128, 61;
     --scrim: rgba(242, 243, 241, 0.8); --card: rgba(255, 255, 255, 0.78); --card-hover: #ffffff; --surface-hover: #ffffff;
     --rim: rgba(21, 128, 61, 0.22); --rule: rgba(20, 40, 30, 0.1);
     --shadow: 0 1px 2px rgba(20, 30, 25, .05), 0 8px 24px rgba(20, 30, 25, .06);
@@ -64,7 +64,7 @@
       --board: #111315; --pour: #161a1d; --trace: #232a2e; --trace-edge: #2c3438;
       --pad: 176, 142, 74; --silk: 228, 228, 220; --copper: 205, 135, 75; --core: #2a2418;
       --pulse: 110, 235, 160; --led: 74, 222, 128;
-      --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --accent-rgb: 95, 216, 147;
+      --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --link: #5fd893; --accent-rgb: 95, 216, 147;
       --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.035); --card-hover: rgba(255, 255, 255, 0.06); --surface-hover: rgba(26, 30, 33, 0.96);
       --rim: rgba(95, 216, 147, 0.2); --rule: rgba(255, 255, 255, 0.08);
       --shadow: 0 8px 30px rgba(0, 0, 0, .35);
@@ -75,7 +75,7 @@
       --board: #111315; --pour: #161a1d; --trace: #232a2e; --trace-edge: #2c3438;
       --pad: 176, 142, 74; --silk: 228, 228, 220; --copper: 205, 135, 75; --core: #2a2418;
       --pulse: 110, 235, 160; --led: 74, 222, 128;
-      --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --accent-rgb: 95, 216, 147;
+      --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --link: #5fd893; --accent-rgb: 95, 216, 147;
       --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.035); --card-hover: rgba(255, 255, 255, 0.06); --surface-hover: rgba(26, 30, 33, 0.96);
       --rim: rgba(95, 216, 147, 0.2); --rule: rgba(255, 255, 255, 0.08);
       --shadow: 0 8px 30px rgba(0, 0, 0, .35);
@@ -98,11 +98,14 @@
       var(--scrim) calc(50% + var(--cw) / 2 + 8px), transparent calc(50% + var(--cw) / 2 + 140px));
   }
   @media (max-width: 900px) { #scrim { background: var(--scrim); } }
-  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-  /* the board's silkscreen title is drawn on the canvas; this link lies exactly over it (placed by the script, scaled with the board) */
-  #board-title { position: fixed; z-index: 2; display: block; border-radius: 3px; }
-  .page { position: relative; z-index: 1; margin: 0 auto; max-width: 880px; padding: 88px 24px 120px; }
+  /* the board's silkscreen title is drawn on the canvas; this link lies exactly over it (placed by the script, scaled with the board).
+     It is under the page: the page's empty margins let the pointer through to it, its content (scrolled over the title) does not */
+  #board-title { position: fixed; z-index: 0; display: block; border-radius: 3px; }
+  .page { position: relative; z-index: 1; margin: 0 auto; max-width: 880px; padding: 88px 24px 120px; pointer-events: none; }
+  main { margin: 0 -24px; padding: 0 24px; }   /* out to the column's edge: a text selection can start beside the text or between the sections */
+  .theme, main, footer { pointer-events: auto; }
 
   /* intro */
   .intro { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; }
@@ -112,17 +115,17 @@
     border: 1.5px solid rgba(var(--accent-rgb), .35); box-shadow: 0 0 28px rgba(var(--accent-rgb), .14); }
   .avatar { width: 104px; height: 104px; border-radius: 50%; display: block; }
   h1 { font-size: 2.5rem; line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
-  .aka { font-size: .8rem; font-weight: 400; letter-spacing: 0; color: var(--muted); opacity: .75; margin-left: .35em; white-space: nowrap; }
+  .aka { font-size: .8rem; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: .35em; white-space: nowrap; }
   .role { margin: 8px 0 0; font-size: 1.1rem; font-weight: 500; }
   .place { margin: 2px 0 0; color: var(--muted); display: flex; align-items: center; gap: 9px; }
-  /* the live dot pulses as the project status indicator of the ActiveControl portal does */
+  /* the live dot pulses like a status indicator */
   .place::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: rgb(var(--led));
     animation: status-dot-pulse 1.8s ease infinite; }
   @keyframes status-dot-pulse { 0% { box-shadow: 0 0 0 0 rgba(var(--led), .6); } 100% { box-shadow: 0 0 0 6px rgba(var(--led), 0); } }
   .links { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 0 -12px; }
   .links a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px; color: var(--muted);
     text-decoration: none; font-size: .9rem; font-weight: 500; border: 1px solid transparent; transition: color .15s, background .15s, border-color .15s; }
-  .links a:hover { color: var(--accent); background: var(--chip); border-color: var(--rim); }
+  .links a:hover { color: var(--link); background: var(--chip); border-color: var(--rim); }
   .links svg { width: 17px; height: 17px; fill: currentColor; }
 
   /* sections: each heading starts with a short trace ending in a via */
@@ -135,7 +138,7 @@
   .lead + .lead { margin-top: 14px; }
   .lead strong, .oss strong { color: var(--text); font-weight: 600; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 6px; background: var(--chip); color: var(--accent); }
+  .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 6px; background: var(--chip); color: var(--link); }   /* --link: the accent for small text, a shade darker on the light board (contrast) */
   .stack { margin-top: 20px; }
   .oss { margin: 0; padding: 0; list-style: none; color: var(--muted); }
   .oss li { padding: 11px 0 11px 18px; border-top: 1px solid var(--rule); position: relative; }
@@ -192,19 +195,21 @@
     box-shadow .45s ease, fill .45s ease, stroke .45s ease !important; }
   @media (prefers-reduced-motion: reduce) { .theme svg, .theme .lbl, .theme { transition: none; } }
 </style>
+<noscript><style>.theme { display: none; }</style></noscript>   <!-- the theme button works by script only -->
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<a id="board-title" href="https://morgans.cz/" target="_self" aria-label="morgans.cz (the board's title)"></a>
 <div id="scrim"></div>
+<a id="board-title" href="https://morgans.cz/" target="_self" aria-label="morgans.cz (the board's title)"></a>
 <div class="page">
   <button class="theme" type="button" aria-label="Theme"><span class="ico" aria-hidden="true">
   <svg class="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="var(--accent)" stroke="none"/></svg>
   <svg class="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
   <svg class="i-dark" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
 </span><span class="lbl"></span></button>
+  <main>
   <header class="intro">
-    <div class="avatar-ring"><picture><source srcset="avatar.webp" type="image/webp"><img class="avatar" src="avatar.jpg" alt="Arsenii Kuzin" width="104" height="104"></picture></div>
+    <div class="avatar-ring"><picture><source srcset="avatar.webp" type="image/webp"><img class="avatar" src="avatar.jpg" alt="" width="104" height="104"></picture></div>   <!-- the webp has a transparent ground, the jpg a white one -->
     <div>
       <h1>Arsenii Kuzin <span class="aka">aka SenMorgan</span></h1>
       <p class="role">Full-Stack &amp; Embedded SW Developer</p>
@@ -290,14 +295,21 @@
         <div class="tags"><span class="tag">Automotive</span><span class="tag">Voice assistant</span></div>
       </a>
     </div></section>
+  </main>
   <footer>© 2026 Arsenii Kuzin. <a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/SenMorgan.github.io">Source on GitHub</a></footer>
 </div>
 
 <script>
 (() => {
 "use strict";
-const root = document.documentElement, cv = document.getElementById("bg"), ctx = cv.getContext("2d");
-const reduce = matchMedia("(prefers-reduced-motion: reduce)"), darkMq = matchMedia("(prefers-color-scheme: dark)");
+// This script runs twice: in the page, and in a Web Worker made from its own text (routeInWorker), which only routes the board, off the
+// main thread. A worker has no page and may not see the same fonts, so there `document` is a stand-in that knows one thing, the widths
+// of the legends' characters as the page measured them (WIDTHS); a font or a character it does not know throws, and the page routes the board itself.
+const IN_WORKER = typeof WorkerGlobalScope !== "undefined", SRC = IN_WORKER ? "" : document.currentScript.textContent;
+if (IN_WORKER) { self.window = self; self.document = { createElement: () => ({ getContext: () => ({ font: "", measureText(s) {
+  const w = WIDTHS[this.font], width = w[s] ?? [...s].reduce((a, c) => a + w[c], 0); if (!(width >= 0)) throw new Error("no width for " + s); return { width }; } }) }) }; }
+const root = document.documentElement, cv = IN_WORKER ? null : document.getElementById("bg"), ctx = cv && cv.getContext("2d");
+const reduce = !IN_WORKER && matchMedia("(prefers-reduced-motion: reduce)"), darkMq = !IN_WORKER && matchMedia("(prefers-color-scheme: dark)");
 const CS = 6;                                   // routing grid: one cell is 6 px
 const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
 const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[ri(0, a.length - 1)];
@@ -441,11 +453,6 @@ function ind(label) {                            // power inductor, two end pads
   return { pads: [{ n: 1, x: -4, y: 0, dir: -1, w: 12, h: 24 }, { n: 2, x: 4, y: 0, dir: -1, w: 12, h: 24 }], body: [[-1, -2, 1, 2]],
     silk: [{ t: "rect", q: [-5.4, -3.4, 5.4, 3.4] }, { t: "text", p: [-5.4, -4.6], s: label }] };
 }
-function sot223(label = "U3") {                              // 3.3 V LDO
-  return { pads: [{ n: 1, x: -4, y: 5, dir: 2, w: 9, h: 15 }, { n: 2, x: 0, y: 5, dir: 2, w: 9, h: 15 }, { n: 3, x: 4, y: 5, dir: 2, w: 9, h: 15 },
-    { n: 4, x: 0, y: -4, dir: 6, w: 30, h: 15 }], body: [[-6, -1, 6, 2]],
-    silk: [{ t: "rect", q: [-7, -6.5, 7, 3] }, { t: "text", p: [-7, -7.5], s: label }] };
-}
 function tact(label) {                           // 6 × 3.5 mm tactile switch
   return { pads: [{ n: 1, x: -6, y: -3, dir: -1, w: 10, h: 8, tied: "a" }, { n: 2, x: -6, y: 3, dir: -1, w: 10, h: 8, tied: "a" },   // 1-2 and 3-4 are joined inside the switch
     { n: 3, x: 6, y: -3, dir: -1, w: 10, h: 8, tied: "b" }, { n: 4, x: 6, y: 3, dir: -1, w: 10, h: 8, tied: "b" }],
@@ -454,11 +461,11 @@ function tact(label) {                           // 6 × 3.5 mm tactile switch
 function tp(label, side = 1) {                   // test pad: bare round copper, the label beside it
   return { pads: [{ n: 1, x: 0, y: 0, dir: -1, w: 10, h: 10, shape: "tp" }], silk: [{ t: "label", p: [side * 1.7, .1], s: label, side }] };
 }
-function sot23(label) {                          // transistor: 1 B, 2 E, 3 C
+function sot23(label) {                          // SOT-23: 1 gate (base), 2 source (emitter), 3 drain (collector)
   return { pads: [{ n: 1, x: -2, y: 3, dir: 2, w: 6, h: 8 }, { n: 2, x: 2, y: 3, dir: 2, w: 6, h: 8 }, { n: 3, x: 0, y: -3, dir: 6, w: 6, h: 8 }],
     body: [[-1, -1, 1, 1]], silk: [{ t: "rect", q: [-3.4, -1.6, 3.4, 1.6] }, { t: "text", p: [3.4, -3], s: label }] };
 }
-function sot23_5(label) {                        // MCP73831: 1 STAT, 2 VSS, 3 VBAT, 4 VDD, 5 PROG
+function sot23_5(label) {                        // SOT-23-5. MCP73831: 1 STAT, 2 VSS, 3 VBAT, 4 VDD, 5 PROG; SN74LV1T125: 1 OE#, 2 A, 3 GND, 4 Y, 5 VCC
   return { pads: [{ n: 1, x: -2, y: 3, dir: 2, w: 5, h: 8 }, { n: 2, x: 0, y: 3, dir: 2, w: 5, h: 8 }, { n: 3, x: 2, y: 3, dir: 2, w: 5, h: 8 },
     { n: 4, x: 2, y: -3, dir: 6, w: 5, h: 8 }, { n: 5, x: -2, y: -3, dir: 6, w: 5, h: 8 }],
     body: [[-1, -1, 1, 1]], silk: [{ t: "rect", q: [-3.4, -1.6, 3.4, 1.6] }, { t: "dot", p: [-3.6, 2.4] }, { t: "text", p: [3.8, 0], s: label }] };
@@ -497,30 +504,6 @@ function microsd(label) {                        // push-push socket: 1 DAT2, 2 
   return { pads, body: [[-10, -6, 10, 11]], silk: [{ t: "rect", q: [-11, -11.5, 11, 12.5] }, { t: "line", q: [-8, 9, 8, 9] },
     { t: "text", p: [-11, 13.6], s: label }] };
 }
-const CP_TOP = { 22: "NC", 23: "CTS", 24: "RTS", 25: "RXD", 26: "TXD", 27: "DSR", 28: "DTR" };
-function qfn28(label) {                          // CP2102, 5 × 5 mm QFN-28: 3 GND, 4 D+, 5 D-, 6 VDD, 7 REGIN, 8 VBUS, 9 RST
-  const pads = [];
-  for (let i = 0; i < 7; i++) {
-    pads.push({ n: 1 + i, x: -6, y: -3 + i, dir: 4, w: 8, h: 3.4 });
-    pads.push({ n: 8 + i, x: -3 + i, y: 6, dir: 2, w: 3.4, h: 8 });
-    pads.push({ n: 15 + i, x: 6, y: 3 - i, dir: 0, w: 8, h: 3.4 });
-    pads.push({ n: 22 + i, x: 3 - i, y: -6, dir: 6, w: 3.4, h: 8, name: CP_TOP[22 + i] });
-  }
-  pads.push({ n: 29, x: 0, y: 0, dir: -1, w: 36, h: 36, name: "GND", shape: "ep" });
-  return { pads, body: [[-5, -5, 5, 5]], silk: [{ t: "corners", q: [-7.5, -7.5, 7.5, 7.5] }, { t: "dot", p: [-8.4, -8.4] }, { t: "text", p: [-7.5, -9.2], s: label }] };
-}
-const ESP_L = ["GND", "3V3", "EN", "SENSOR_VP", "SENSOR_VN", "IO34", "IO35", "IO32", "IO33", "IO25", "IO26", "IO27", "IO14", "IO12"];
-const ESP_B = ["GND", "IO13", "SD2", "SD3", "CMD", "CLK", "SD0", "SD1", "IO15", "IO2"];
-const ESP_R = ["IO0", "IO4", "IO16", "IO17", "IO5", "IO18", "IO19", "NC", "IO21", "RXD0", "TXD0", "IO22", "IO23", "GND"];
-function wroom() {                               // ESP32-WROOM-32E footprint, antenna at the top
-  const pads = [];
-  ESP_L.forEach((name, k) => pads.push({ n: k + 1, x: -20, y: -13 + 3 * k, dir: 4, w: 15, h: 8, name }));
-  ESP_B.forEach((name, k) => pads.push({ n: 15 + k, x: -14 + 3 * k, y: 30, dir: 2, w: 8, h: 15, name }));
-  ESP_R.forEach((name, k) => pads.push({ n: 25 + k, x: 20, y: 26 - 3 * k, dir: 0, w: 15, h: 8, name }));
-  const silk = [{ t: "rect", q: [-18.5, -29, 18.5, 28.5] }, { t: "line", q: [-18.5, -15.5, 18.5, -15.5] },
-    { t: "hatch", q: [-18.5, -34, 18.5, -15.5] }, { t: "text", p: [-14, 6], s: "U4 ESP32-WROOM-32E" }];
-  return { pads, body: [[-18, -15, 18, 28]], keep: [[-19, -35, 19, -15]], silk };
-}
 const S3_L = ["GND", "3V3", "EN", "IO4", "IO5", "IO6", "IO7", "IO15", "IO16", "IO17", "IO18", "IO8", "IO19", "IO20"];
 const S3_B = ["IO3", "IO46", "IO9", "IO10", "IO11", "IO12", "IO13", "IO14", "IO21", "IO47", "IO48", "IO45"];
 const S3_R = ["IO0", "IO35", "IO36", "IO37", "IO38", "IO39", "IO40", "IO41", "IO42", "RXD0", "TXD0", "IO2", "IO1", "GND"];
@@ -545,7 +528,7 @@ function ws2812(label) {                         // 5050 RGB LED: 1 VDD, 2 DOUT,
     { n: 3, x: 5, y: 3, dir: 0, w: 11, h: 7 }, { n: 4, x: 5, y: -3, dir: 0, w: 11, h: 7 }], body: [[-3, -4, 3, 4]],
     silk: [{ t: "rect", q: [-6.5, -6, 6.5, 6] }, { t: "circle", p: [0, 0], rr: 3.6 }, { t: "text", p: [-6.5, -7], s: label }] };
 }
-function sot23_6(label) {                        // USBLC6-2SC6: 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1
+function sot23_6(label) {                        // SOT-23-6 (also the MT3608). USBLC6-2SC6: 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1
   return { pads: [{ n: 1, x: -2, y: 3, dir: 2, w: 5, h: 8 }, { n: 2, x: 0, y: 3, dir: 2, w: 5, h: 8 }, { n: 3, x: 2, y: 3, dir: 2, w: 5, h: 8 },
     { n: 4, x: 2, y: -3, dir: 6, w: 5, h: 8 }, { n: 5, x: 0, y: -3, dir: 6, w: 5, h: 8 }, { n: 6, x: -2, y: -3, dir: 6, w: 5, h: 8 }],
     body: [[-1, -1, 1, 1]], silk: [{ t: "rect", q: [-3.4, -1.6, 3.4, 1.6] }, { t: "dot", p: [-3.6, 2.4] }, { t: "text", p: [3.8, 0], s: label }] };
@@ -590,8 +573,21 @@ function diagOk(L, x, y, d) {                    // as diagSq, without building 
   const sx = d === 1 || d === 7 ? x : x - 1, sy = d === 1 || d === 3 ? y : y - 1, bit = d === 1 || d === 5 ? 1 : 2;
   return sx >= 0 && sy >= 0 && sx < Gw && sy < Gh && !(dia[L][sy * Gw + sx] & (3 ^ bit)); }
 
+// How hard a search is aimed at its goal. Up to LONG cells the estimate is 0.9 of the distance left, so the search weighs the ways round
+// (it looks at a region that grows with the square of the distance). A trunk between the boards of a wide screen is longer than that: at
+// 3440 px the supply trunks needed more steps than their limit and the build stalled. Past LONG the estimate is 1.6 of the distance, which
+// makes the search run at the goal and look aside only where it is blocked (steps grow with the distance, not its square). At 1.1 a
+// trunk that had to go round something at its far end (the 5 V trunk round the start of the 3V3 one) still searched the whole board.
+// The work of a build is bounded by counting search steps, not by the clock, so a size gets the same board on any machine: B.steps
+// counts them, and no search runs past B.stop. That is STEP_MAX for the whole build (a clean board takes 0.5 to 2.5 million) and, while
+// one connection is being made, JOB_MAX from its start (with its ladder of attempts and its rip-up), so that a connection with no way
+// through cannot use up what the rest of the board needs. A search cut short fails like one that found no way, and shows in B.fail.
+// MEND_MAX bounds the last resort of the repair pass in the same way.
+const STEP_MAX = 3.5e6, JOB_MAX = 4e5, MEND_MAX = 2.5e5;
+const LONG = 270;
+const aimW = (s, g) => Math.max(Math.abs(g.x - s.x), Math.abs(g.y - s.y)) > LONG ? 1.6 : 0.9;
 function astar(L, starts, goal, net, limit = 90000, wide = false, mid = false, clr = 0, fan = null) {   // clr: see clRoute   // wide: a wide trace keeps its four neighbour cells clear too (away from its two ends)
-  GEN++; ALIM = false;
+  GEN++; ALIM = false; limit = Math.min(limit, B.stop - B.steps);
   const hx = [], hf = [];
   const push = (id, f) => { let i = hx.length; hx.push(id); hf.push(f);
     while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= f) break; hx[i] = hx[p]; hf[i] = hf[p]; i = p; } hx[i] = id; hf[i] = f; };
@@ -599,7 +595,7 @@ function astar(L, starts, goal, net, limit = 90000, wide = false, mid = false, c
     if (hx.length) { let i = 0; const n = hx.length;
       for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hx[i] = hx[c]; hf[i] = hf[c]; i = c; }
       hx[i] = lx; hf[i] = lf; } return top; };
-  const h = goal.pred && !goal.aim ? () => 0 : (x, y) => { const dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * 0.9; };
+  const hw = aimW(starts[0], goal), h = goal.pred && !goal.aim ? () => 0 : (x, y) => { const dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * hw; };
   const pad = 26 + Math.round(Math.hypot(goal.x - starts[0].x, goal.y - starts[0].y) * .35);
   const bx0 = Math.max(0, Math.min(goal.x, starts[0].x) - pad), by0 = Math.max(0, Math.min(goal.y, starts[0].y) - pad),
     bx1 = Math.min(Gw - 1, Math.max(goal.x, starts[0].x) + pad), by1 = Math.min(Gh - 1, Math.max(goal.y, starts[0].y) + pad);
@@ -619,7 +615,7 @@ function astar(L, starts, goal, net, limit = 90000, wide = false, mid = false, c
     const id = pop(), d = id & 7, c = id >> 3, x = c % Gw, y = (c / Gw) | 0;
     if (gp ? (n > 2 && gp(x, y)) : (x === gx && y === gy && (!gdirs || gdirs.includes(d))) || (galt && x === galt.x && y === galt.y && galt.dirs.includes(d))) {
       const out = []; let k = id; while (k >= 0) { const cc = k >> 3; out.push({ x: cc % Gw, y: (cc / Gw) | 0, d: k & 7 }); k = SC[k]; }
-      out.reverse(); if (clr < 0) clCount(out, L, net, -clr, fan); return out;
+      out.reverse(); if (clr < 0) clCount(out, L, net, -clr, fan); B.steps += n; return out;
     }
     if (++n > limit) { ALIM = true; break; }
     const g = SG[id], O = occ[L];
@@ -642,23 +638,23 @@ function astar(L, starts, goal, net, limit = 90000, wide = false, mid = false, c
       SS[k] = GEN; SG[k] = ng; SC[k] = id; push(k, ng + h(nx, ny));
     }
   }
-  return null;
+  B.steps += n; return null;
 }
 // a search over both layers at once, for the supply rails: where one layer is fenced off by other copper the path goes through a via
 // (a 3 × 3 cell site free on both layers) and on along the other one. starts: [{L, x, y}]; goal: {x, y, pred(L, x, y)}
 function astar2(starts, goal, net, w, limit = 40000, viaCost = 12, clr = 0) {   // clr: see clRoute
-  GEN++; ALIM = false;
+  GEN++; ALIM = false; limit = Math.min(limit, B.stop - B.steps);
   const hx = [], hf = [], N8 = Gw * Gh * 8;
   const push = (id, f) => { let i = hx.length; hx.push(id); hf.push(f); while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= f) break; hx[i] = hx[p]; hf[i] = hf[p]; i = p; } hx[i] = id; hf[i] = f; };
   const pop = () => { const top = hx[0], lx = hx.pop(), lf = hf.pop(); if (hx.length) { let i = 0; const n = hx.length;
     for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hx[i] = hx[c]; hf[i] = hf[c]; i = c; } hx[i] = lx; hf[i] = lf; } return top; };
-  const h = (x, y) => { const dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * 0.9; };
+  const hw = aimW(starts[0], goal), h = (x, y) => { const dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * hw; };
   const wide = w > 3, s0 = starts[0];
   for (const s of starts) for (let d = 0; d < 8; d++) { if (!freeAt(s.L, s.x, s.y, net)) continue; const id = s.L * N8 + ((idx(s.x, s.y) << 3) | d); SS[id] = GEN; SG[id] = 0; SC[id] = -1; push(id, h(s.x, s.y)); }
   let n = 0;
   while (hx.length) {
     const id = pop(), L = id >= N8 ? 1 : 0, r = id - L * N8, d = r & 7, c = r >> 3, x = c % Gw, y = (c / Gw) | 0, g = SG[id];
-    if (n > 2 && goal.pred(L, x, y)) { const out = []; let k = id; while (k >= 0) { const l = k >= N8 ? 1 : 0, rr = k - l * N8, cc = rr >> 3; out.push({ L: l, x: cc % Gw, y: (cc / Gw) | 0, d: rr & 7 }); k = SC[k]; } out.reverse(); if (clr < 0) clCount(out, 0, net, -clr, null); return out; }
+    if (n > 2 && goal.pred(L, x, y)) { const out = []; let k = id; while (k >= 0) { const l = k >= N8 ? 1 : 0, rr = k - l * N8, cc = rr >> 3; out.push({ L: l, x: cc % Gw, y: (cc / Gw) | 0, d: rr & 7 }); k = SC[k]; } out.reverse(); if (clr < 0) clCount(out, 0, net, -clr, null); B.steps += n; return out; }
     if (++n > limit) { ALIM = true; break; }
     const step = (nL, nx, ny, nd, cost) => { const k = nL * N8 + ((idx(nx, ny) << 3) | nd), ng = g + cost; if (SS[k] === GEN && SG[k] <= ng) return; SS[k] = GEN; SG[k] = ng; SC[k] = id; push(k, ng + h(nx, ny)); };
     for (const nd of [d, (d + 1) & 7, (d + 7) & 7]) {
@@ -672,7 +668,7 @@ function astar2(starts, goal, net, w, limit = 40000, viaCost = 12, clr = 0) {   
     }
     if (Math.max(Math.abs(x - s0.x), Math.abs(y - s0.y)) > 2 && viaFits(x, y, net, false)) step(1 - L, x, y, d, viaCost);   // change layer through a new via
   }
-  return null;
+  B.steps += n; return null;
 }
 function commitPath(path, net, w) {           // lay a path of astar2: a trace per layer run, a via at every change of layer
   const out = { traces: [], vias: [] }; let run = [path[0]];
@@ -693,11 +689,15 @@ function commit(L, cells, net, wide) {
   }
 }
 const cpx = c => (c + .5) * CS;
+// A trace is on a pad when its centre line lies within the pad or less than half its drawn width outside it (the narrowest trace is
+// drawn 1.76 px wide). A whole pixel of margin was too much: the cell beside a 10 px test pad counted as on it, so a trace that only
+// passed 0.1 px from the pad was taken for its connection, and the real one was pruned as redundant (VBAT at TP8, an open the page missed).
+const ONPAD = .9;
 // A trace end that touches nothing of its net (no pad, via or other trace of its layer) is a tail: one that ran on past a pad, or a
 // spur left by a join. It is cut back to the last cell that does touch something; a trace left with nothing is dropped.
 function trimTails() {
   const pads = B.parts.flatMap(P => P.list), cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const held = (t, c) => pads.some(q => q.net === t.net && (t.L === 0 || /th|slot/.test(q.shape)) && Math.abs(cpx(c.x) - cpx(q.x)) <= q.w / 2 + 1 && Math.abs(cpx(c.y) - cpx(q.y)) <= q.h / 2 + 1)
+  const held = (t, c) => pads.some(q => q.net === t.net && (t.L === 0 || /th|slot/.test(q.shape)) && Math.abs(cpx(c.x) - cpx(q.x)) <= q.w / 2 + ONPAD && Math.abs(cpx(c.y) - cpx(q.y)) <= q.h / 2 + ONPAD)
     || B.vias.some(v => v.net === t.net && cheb(v, c) === 0)
     || B.traces.some(o => o !== t && !o.dead && o.net === t.net && o.L === t.L && (o.cells || []).some(d => cheb(d, c) === 0));
   for (let again = true; again;) { again = false;
@@ -801,11 +801,14 @@ function escapeVia(p, net, w, small = false, minD = 0, opt = {}) {   // minD: th
   const r = opt.r || (small ? 3.2 : 4.2), S = opt.gap ?? Math.max(6, minD * CS);
   // a point that is not a pad (a lane end, a T on a trace): 4 cells on, so the via has its 18 px of surface copper behind it (the search
   // starts on the point itself since round 6; before, one cell out, the via could land 1-2 cells on: 7.8 px runs)
+  // opt.own: 6 px from the net's other pads too, as viaNear keeps (the BOOT button's second pad: IO0's via came 3.5 px from it)
+  const sib = opt.own ? B.parts.flatMap(P => P.list.filter(q => q.net === net && q !== p)) : [];
+  const clear = (x, y) => sib.every(q => Math.hypot(Math.max(0, Math.abs(x - q.x) * CS - q.w / 2), Math.max(0, Math.abs(y - q.y) * CS - q.h / 2)) >= r + 6);
   const far = (x, y) => !p.part ? Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) >= 4 : Math.hypot(Math.max(0, Math.abs(x - p.x) * CS - p.w / 2), Math.max(0, Math.abs(y - p.y) * CS - p.h / 2)) >= r + S;
 
   const starts = [{ x: p.x, y: p.y, d: -1, g: p.dir >= 0 ? d => EXITC * Math.min((d - p.dir) & 7, (p.dir - d) & 7) : null },   // any exit, straight preferred (see route)
     ...(p.dir >= 0 ? [p.dir, (p.dir + 1) & 7, (p.dir + 7) & 7].map(d => ({ x: p.x + DX[p.dir], y: p.y + DY[p.dir], d })) : [])];
-  const path = clRoute(c => astar(0, starts, { x: starts[0].x, y: starts[0].y, pred: (x, y) => far(x, y) && viaFits(x, y, net, small) }, net, 6000, false, w >= 2.6, c, fanOf(p)), w, net, [p.x, p.y, p.dir, "via"]);   // a supply stub keeps a cell from other pads too
+  const path = clRoute(c => astar(0, starts, { x: starts[0].x, y: starts[0].y, pred: (x, y) => far(x, y) && clear(x, y) && viaFits(x, y, net, small) }, net, 6000, false, w >= 2.6, c, fanOf(p)), w, net, [p.x, p.y, p.dir, "via"]);   // a supply stub keeps a cell from other pads too
   if (!path) return null;
   const cells = path[0].x === p.x && path[0].y === p.y ? path : [{ x: p.x, y: p.y, d: p.dir }, ...path], end = cells[cells.length - 1];
   commit(0, cells, net, false);
@@ -843,7 +846,7 @@ function hopRoute(a, b, net, w) {
   restore(s0); return null;
 }
 /* connection helpers: each returns the copper path(s) from a to b, for the signals */
-function link(a, b, name, { w = 2.2, layer = "auto", group = null, late = false, limit, first = B.pri, front = false, pre = false, pwr = false, surf = null, hop = false } = {}) {   // pre: routed before every other job; surf: [a, b] surface run in cells, where the default would not fit
+function link(a, b, name, { w = 2.2, layer = "auto", group = null, late = false, limit, first = B.pri, front = false, pre = false, pwr = false, surf = null, hop = false, opt = null } = {}) {   // pre: routed before every other job; surf: [a, b] surface run in cells, where the default would not fit; opt: see leaveOut
   if (!a || !b) return null;
   const net = nid(name); a.net = b.net = net;
   (B.phase === "late" ? B.late : pwr ? B.pwr : pre ? B.pre : late ? B.late : first ? B.first : B.jobs)[B.phase === "late" ? "push" : front ? "unshift" : "push"](job(net, [a, b], () => {
@@ -857,7 +860,7 @@ function link(a, b, name, { w = 2.2, layer = "auto", group = null, late = false,
       for (const [small, minA, minB] of lad) {
         if (segs) break;
         const s0 = save();
-        const ea = escapeVia(a, net, w, small, minA), eb = ea && escapeVia(b, net, w, small, minB), t2 = eb && route(1, ea.v, eb.v, net, w, { limit });
+        const ea = escapeVia(a, net, w, small, minA, { own: !a.pw }), eb = ea && escapeVia(b, net, w, small, minB, { own: !b.pw }), t2 = eb && route(1, ea.v, eb.v, net, w, { limit });
         if (t2) segs = [segOf(ea.tr), segOf(t2), { L: 0, pts: eb.tr.pts.slice().reverse() }];
         else restore(s0);
       }
@@ -865,9 +868,12 @@ function link(a, b, name, { w = 2.2, layer = "auto", group = null, late = false,
     if (!segs) (B.fail ||= []).push(name + '@' + a.x + ',' + a.y + (a.part ? ':' + a.part.name + '.' + a.n : '') + '>' + b.x + ',' + b.y + (b.part ? ':' + b.part.name + '.' + b.n : ''));
     if (segs && group) addRoute(group, segs, name);
     return !!segs;
-  }));
+  }, opt && leaveOut(opt)));
 }
-function joinNet(a, name, { w = 2.2, group = null, rev = false, first = B.pri } = {}) {   // a T-junction onto copper already on the net
+// A test pad is there to probe a signal, the circuit does not need it. One whose trace finds no way (also not after the rip-up) is
+// therefore left off the board, listed in B.left, instead of standing there unconnected.
+const leaveOut = P => f0 => { B.fail.length = f0; B.parts = B.parts.filter(Q => Q !== P); for (const q of P.list) q.net = 0; (B.left ||= []).push(P.name); };
+function joinNet(a, name, { w = 2.2, group = null, first = B.pri, opt = null } = {}) {   // a T-junction onto copper already on the net
   if (!a) return;
   const net = nid(name); a.net = net;
   (B.phase === "late" ? B.late : first ? B.first : B.jobs).push(job(net, [a], () => {
@@ -884,9 +890,9 @@ function joinNet(a, name, { w = 2.2, group = null, rev = false, first = B.pri } 
       if (t && B.traces.includes(t)) { segs = [segOf(t)]; const e = t.cells[t.cells.length - 1]; best = all.find(c => c[0] === 0 && c[1] === e.x && c[2] === e.y) || best; } }
     if (!segs) {                                    // under everything on the bottom layer
       const s0 = save();
-      const ea = escapeVia(a, net, w, false, 3) || escapeVia(a, net, w, false, 0);
+      const ea = escapeVia(a, net, w, false, 3, { own: !a.pw }) || escapeVia(a, net, w, false, 0, { own: !a.pw });
       const bb = nearest(1);
-      if (ea && bb) { const t2 = route(1, ea.v, { x: bb[1], y: bb[2], join: true }, net, w); if (t2) { segs = [segOf(ea.tr), segOf(t2)].map((s, i) => i === 0 ? s : s); best = bb; } }
+      if (ea && bb) { const t2 = route(1, ea.v, { x: bb[1], y: bb[2], join: true }, net, w); if (t2) { segs = [segOf(ea.tr), segOf(t2)]; best = bb; } }
       if (!segs && ea && best) { const vb = viaNear({ x: best[1], y: best[2], dir: -1 }, net, 8, 4);   // >= 4 cells from the trace it joins: 18 px of surface copper
         const t2 = vb && route(1, ea.v, vb, net, w), t3 = t2 && route(0, vb, { x: best[1], y: best[2], join: true }, net, w, { limit: 4000 });
         if (t3) segs = [segOf(ea.tr), segOf(t2), segOf(t3)]; }
@@ -894,19 +900,9 @@ function joinNet(a, name, { w = 2.2, group = null, rev = false, first = B.pri } 
     }
     if (!best) best = nearest(1);
     if (!segs) (B.fail ||= []).push('join ' + name + '@' + a.x + ',' + a.y + '>' + best[1] + ',' + best[2]);
-    if (segs && group) {
-      // the junction sits somewhere along the trunk: remember how far, so a signal can branch there
-      const trunk = best[3]; let along = 0, bestD = 1e9, acc = 0;
-      for (let i = 1; i < trunk.pts.length; i++) {
-        const [x0, y0] = trunk.pts[i - 1], [x1, y1] = trunk.pts[i], L = Math.hypot(x1 - x0, y1 - y0);
-        for (let s = 0; s <= L; s += 3) { const px = x0 + (x1 - x0) * s / (L || 1), py = y0 + (y1 - y0) * s / (L || 1), dd = Math.hypot(px - cpx(best[1]), py - cpx(best[2]));
-          if (dd < bestD) { bestD = dd; along = acc + s; } }
-        acc += L;
-      }
-      const r = addRoute(group, rev ? segs : segs, name); r.trunk = trunk; r.along = along;
-    }
+    if (segs && group) addRoute(group, segs, name);
     return !!segs;
-  }));
+  }, opt && leaveOut(opt)));
 }
 // rip-up and reroute. Every routed connection is recorded with the copper it laid. When one cannot be routed, the connections whose copper
 // lies around its pads are taken up one at a time: if the failed one routes then, and the one taken up routes again after it, both stay;
@@ -922,30 +918,36 @@ function rip(Y) {
   for (const v of Y.vias) { setv(v, "dead", true); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { free(0, v.x + a, v.y + b); free(1, v.x + a, v.y + b); } }
   for (const r of Y.routes) setv(r, "dead", true);
 }
-function job(net, ends, run) {
-  return () => {
-    const rec = { net, ends, run }, mark = () => [B.traces.length, B.vias.length, B.allRoutes.length],
-      took = (m, r) => { r.traces = B.traces.slice(m[0]).filter(t => !t.dead); r.vias = B.vias.slice(m[1]).filter(v => !v.dead); r.routes = B.allRoutes.slice(m[2]).filter(q => !q.dead); };
-    let m = mark(); const f0 = (B.fail || []).length;
+const logMark = () => [B.traces.length, B.vias.length, B.allRoutes.length],
+  took = (m, r) => { r.traces = B.traces.slice(m[0]).filter(t => !t.dead); r.vias = B.vias.slice(m[1]).filter(v => !v.dead); r.routes = B.allRoutes.slice(m[2]).filter(q => !q.dead); };
+// the nets to try taking up for a connection that found no way: those with the most copper within 6 cells of its ends, at most four
+function ripNear(ends, net) {
+  const near = new Map();
+  for (const e of ends) for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) for (const L of [0, 1]) { if (!inb(e.x + a, e.y + b)) continue; const o = occ[L][idx(e.x + a, e.y + b)]; if (o > 0 && o !== net && o !== GND()) near.set(o, (near.get(o) || 0) + 1); }
+  // a net can be taken up when all of its copper was laid by recorded connections (not supply stubs or rails)
+  return [...near.keys()].filter(n => { const recs = B.done.filter(Y => Y.net === n), mine = new Set(recs.flatMap(Y => Y.traces)), mv = new Set(recs.flatMap(Y => Y.vias));
+    return recs.length && B.traces.every(t => t.net !== n || t.dead || mine.has(t)) && B.vias.every(v => v.net !== n || v.dead || mv.has(v)); })
+    .sort((p, q) => near.get(q) - near.get(p)).slice(0, 4);
+}
+function job(net, ends, run, drop) {   // drop(f0): what to do when the connection cannot be made at all (f0: its first entry in B.fail)
+  const attempt = () => {
+    const rec = { net, ends, run };
+    let m = logMark(); const f0 = (B.fail || []).length;
     if (run()) { took(m, rec); B.done.push(rec); return; }
-    if (!B.rip) return;
-    const F = B.fail.slice(), near = new Map();
-    for (const e of ends) for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) for (const L of [0, 1]) { if (!inb(e.x + a, e.y + b)) continue; const o = occ[L][idx(e.x + a, e.y + b)]; if (o > 0 && o !== net && o !== GND()) near.set(o, (near.get(o) || 0) + 1); }
-    // a net can be taken up when all of its copper was laid by recorded connections (not supply stubs or rails)
-    const nets = [...near.keys()].filter(n => { const recs = B.done.filter(Y => Y.net === n), mine = new Set(recs.flatMap(Y => Y.traces)), mv = new Set(recs.flatMap(Y => Y.vias));
-      return recs.length && B.traces.every(t => t.net !== n || t.dead || mine.has(t)) && B.vias.every(v => v.net !== n || v.dead || mv.has(v)); })
-      .sort((p, q) => near.get(q) - near.get(p)).slice(0, 4);
+    const F = B.fail.slice(), nets = ripNear(ends, net);
     const tries = [...nets.map(n => [n]), ...nets.slice(0, 3).flatMap((n, i) => nets.slice(i + 1, 3).map(k => [n, k]))];
     for (const set of tries) {
       const recs = B.done.filter(Y => set.includes(Y.net)), s = save(); B.fail = F.slice(0, f0);
       for (const Y of recs) rip(Y);
-      m = mark(); let ok = run();
+      m = logMark(); let ok = run();
       if (ok) { const rx = {}; took(m, rx); const back = [];
-        for (const Y of recs) { const m2 = mark(), r2 = {}; if (!Y.run()) { ok = false; break; } took(m2, r2); back.push([Y, r2]); }
-        if (ok) { for (const [Y, r2] of back) Object.assign(Y, r2); Object.assign(rec, rx); B.done.push(rec); B.ripped = (B.ripped || 0) + 1; return; } }
+        for (const Y of recs) { const m2 = logMark(), r2 = {}; if (!Y.run()) { ok = false; break; } took(m2, r2); back.push([Y, r2]); }
+        if (ok) { for (const [Y, r2] of back) Object.assign(Y, r2); Object.assign(rec, rx); B.done.push(rec); return; } }
       restore(s); B.fail = F.slice();
     }
+    if (drop) drop(f0);
   };
+  return () => { B.stop = Math.min(STEP_MAX, B.steps + JOB_MAX); try { attempt(); } finally { B.stop = STEP_MAX; } };   // see STEP_MAX
 }
 function stub(p, net, w) {                        // a short piece of copper from a pad to a new via (a dog-bone): the nearest place where a via fits
   // with visible air between the pad and the via ring: 6 px if there is room, never under 3.8 px (a tented via stays 0.35 mm from a pad opening)
@@ -982,11 +984,14 @@ function decap(p, name, k = 5) {                         // 100 nF next to a sup
 function busLanes(lines, xL, xR, yc, gap = 2) {
   lines = lines.filter(l => l[0] && l[1]).sort((p, q) => p[0].y - q[0].y);               // lane order follows the pins of the first board
   const y0 = Math.round(yc - (lines.length - 1) * gap / 2);
+  // the series resistors are staggered along the lanes, 8 cells in and 7 apart; lanes shorter than that (the boards close together, below
+  // about 1270 px) pack them closer, so that every resistor still lies inside its lane (it once lay past the end, joined to nothing)
+  const span = xR - xL, rOff = span >= 26 ? 8 : 4, rStep = span >= 26 ? 7 : Math.max(2, Math.min(7, (span - 8) >> 1));
   lines.forEach(([a, b, name, group, early, side], k) => {
     const y = y0 + k * gap, netR = nid(name);
     // a series resistor sits in the lane itself (staggered, so that the neighbours clear it): the lane is cut around its two pads
     let Rp = null, rx = 0;
-    if (side) { rx = side === "L" ? xL + 8 + (k % 3) * 7 : xR - 8 - (k % 3) * 7;
+    if (side) { rx = side === "L" ? xL + rOff + (k % 3) * rStep : xR - rOff - (k % 3) * rStep;
       const n = B.n.RX++; Rp = place("R" + n, rx, y, 0, chip2(""));
       if (Rp) Rp.val = "33"; }
     const nameL = Rp ? name + "_R" : name, netL = nid(nameL), cells = [];
@@ -1045,8 +1050,10 @@ function buildBoard() {
   occ = [new Int32Array(Gw * Gh), new Int32Array(Gw * Gh)]; dia = [new Uint8Array(Gw * Gh), new Uint8Array(Gw * Gh)]; CL = [clNew(), clNew()];
   const n8 = Gw * Gh * 16; if (!SG || SG.length !== n8) { SG = new Float32Array(n8); SS = new Int32Array(n8); SC = new Int32Array(n8); } SS.fill(0); GEN = 0;   // room for both layers (astar2)
   netIds.clear();
-  B = { parts: [], vias: [], traces: [], jobs: [], first: [], late: [], pre: [], pwr: [], reserve: [], reserveDia: [], noVia: new Set(), resSet: new Set(), padOwn: new Map(), netCells: {}, rails: {}, routes: {}, allRoutes: [], done: [], rip: true, leds: [], n: { C: 1, R: 1, TP: 1, RX: 30 }, holes: [] };
-  const cw = Math.min(880, W), side = (W - cw) / 2 / CS, esp = W >= 1200;
+  B = { parts: [], vias: [], traces: [], jobs: [], first: [], late: [], pre: [], pwr: [], reserve: [], reserveDia: [], noVia: new Set(), resSet: new Set(), padOwn: new Map(), netCells: {}, rails: {}, routes: {}, allRoutes: [], done: [], steps: 0, stop: STEP_MAX, leds: [], n: { C: 1, R: 1, TP: 1, RX: 30 }, holes: [] };
+  // the second board needs 1200 px of width and 91 cells (546 px) of height: the USB-C and the buttons above the module (56 cells to its
+  // centre) and the UART channel below it (35)
+  const cw = Math.min(880, W), side = (W - cw) / 2 / CS, esp = W >= 1200 && Gh >= 91;
 
   // a capacitor from a rail to ground, wherever there is room near the wanted cell
   const capOn = (net, x, y, reach = 7, v = "100n") => { const n = B.n.C++, C = placeFree("C" + n, x, y, 1, chip2("C" + n), reach); if (C) { C.val = v; power(pin(C, 1), net, 2.6); gnd(pin(C, 2)); } return C; };
@@ -1085,13 +1092,15 @@ function buildBoard() {
   // battery charging and the supply sense, as on the Feather RP2040 and the Pico (VSYS / 3 on GPIO29)
   const D3 = place("D3", mx + 30, my - 21, 0, sod123("D3 SS34"));
   const R12 = place("R12", mx + 30, my - 15, 1, chip2("R12")), R13 = place("R13", mx + 35, my - 15, 1, chip2("R13"));
-  const U6 = place("U6", mx + 6, my + 46, 0, sot23_5("U6 MCP73831"));
-  const R10 = place("R10", mx + 3, my + 38, 1, chip2("R10"));
+  let U6 = place("U6", mx + 6, my + 46, 0, sot23_5("U6 MCP73831"));
+  let R10 = place("R10", mx + 3, my + 38, 1, chip2("R10"));
   const J8 = place("J8", mx + 5, my + 61, 0, jstph2("J8 LiPo"));   // before the parts round it, which look for free room
+  // a board too short for the battery plug has no battery, so no charger either (it used to keep a charger that charged nothing)
+  if (!J8 || !U6) { B.parts = B.parts.filter(P => P !== U6 && P !== R10 && P !== J8); U6 = R10 = null; }
   // the charger's bottom row is 1 STAT, 2 VSS, 3 VBAT (left to right, all facing down): the resistor sits below-left by STAT, the LED upright beside the chip (its cathode, pin 1, at the bottom by the resistor),
   // the battery fuse below VBAT, over the battery plug's + pin, so the two lines never cross
-  const R11 = placeFree("R11", mx, my + 52, 2, chip2("R11"), 3), D2 = placeFree("D2", mx + 1, my + 47, 3, led0603("D2 CHG"), 2);
-  // microSD on SPI1 and a Qwiic connector on I2C1, as on the Feather RP2040 Adalogger
+  const R11 = U6 && placeFree("R11", mx, my + 52, 2, chip2("R11"), 3), D2 = U6 && placeFree("D2", mx + 1, my + 47, 3, led0603("D2 CHG"), 2);
+  // microSD on SPI1 and a Qwiic connector on I2C0, as on the Feather RP2040 Adalogger
   const J5 = place("J5", mx - 24, my + 47, 0, microsd("J5 microSD"));
   const J6 = placeFree("J6", mx - 42, my - 40, 1, jstsh4("J6 QWIIC"), 10);   // near the top-left hole on short screens: kept out of its keep-out
   const R14 = placeFree("R14", mx - 36, my - 50, 1, chip2("R14"), 6), R15 = placeFree("R15", mx - 32, my - 50, 1, chip2("R15"), 6);   // free spots: SW1 may have moved out from under the text
@@ -1105,7 +1114,6 @@ function buildBoard() {
       link(pin(J1, 5), pin(R4, 1), "USB_DM", { group: "usbm", layer: "top" }); link(pin(R4, 2), pin(U1, 46), "USB_DM2", { group: "usbm", layer: "top" });
       if (R5) { link(pin(J1, 3), pin(R5, 1), "CC1"); gnd(pin(R5, 2)); }
       gnd(pin(J1, 1)); gnd(pin(J1, 8));
-      // VBUS → Schottky → VSYS → low-dropout 3.3 V (AP2112K: 1 VIN, 2 GND, 3 EN, 5 VOUT)
       // VBUS of the connector → resettable fuse F2 → D3 → the 5 V node V5 (shared with the ESP board's USB, charger input and TVS)
       const F2 = placeFree("F2", mx + 22, my - 21, 0, chip2("F2 PTC"), 8);
       if (D3 && F2) { link(pin(J1, 7), pin(F2, 1), "VBUS_IN", { w: 4.5 }); joinNet(pin(J1, 2), "VBUS_IN", { w: 4.5 }); link(pin(F2, 2), pin(D3, 2), "VBUS", { w: 4.5 }); }
@@ -1169,7 +1177,7 @@ function buildBoard() {
     // VBUS → Schottky → VSYS; VSYS / 3 to GPIO29
     if (D3) power(pin(D3, 1), "V5", 4);
     { const D9 = placeFree("D9", mx + 30, my - 16, 0, sod123("D9 SS34"), 8);            // 5 V node → VSYS (the battery diode D4 joins the same node)
-      if (D9) { power(pin(D9, 2), "V5", 3); power(pin(D9, 1), "VSYS", 3); B.v5N = pin(D9, 2); B.vsysN = pin(D9, 1); if (D3) link(pin(D3, 1), pin(D9, 2), "V5", { w: 4.5, first: true });
+      if (D9) { power(pin(D9, 2), "V5", 3); power(pin(D9, 1), "VSYS", 3); B.vsysN = pin(D9, 1); if (D3) link(pin(D3, 1), pin(D9, 2), "V5", { w: 4.5, first: true });
         if (U3) link(pin(D9, 1), pin(U3, 5), "VSYS", { w: 4.5, first: true }); }   // the main VSYS path: OR-ing diode → buck-boost VIN   // the 5 V node: both OR diodes side by side
       const D17 = placeFree("D17", mx + 36, my - 21, 0, sod123("D17 SMAJ5.0A"), 8);     // TVS on the 5 V node
       if (D17) { power(pin(D17, 1), "V5", 3); gnd(pin(D17, 2)); B.v5L = pin(D17, 1); if (D3) link(pin(D17, 1), pin(D3, 1), "V5", { w: 3, first: true }); } }   // the TVS straight across the 5 V node
@@ -1188,11 +1196,11 @@ function buildBoard() {
         power(pin(D2, 2), "V5"); B.leds.push({ pad: pin(D2, 1), key: "D2" }); }
     }
     // Pico's own test pads: USB D+/D-, BOOTSEL, supplies
-    const tB = T(mx - 24, my - 51); if (tB) joinNet(pin(tB, 1), "BOOTSEL");
+    const tB = T(mx - 24, my - 51); if (tB) joinNet(pin(tB, 1), "BOOTSEL", { opt: tB });
     const tGnd = T(mx - 14, my - 48); if (tGnd) gnd(pin(tGnd, 1));
     const tV = T(mx + 21, my - 46); if (tV) gnd(pin(tV, 1));   // a ground test pad by the USB corner
     const t3 = T(mx + 37, my - 36); if (t3) power(pin(t3, 1), "3V3", 3);
-    const tVb = T(mx + 17, my + 60); if (tVb) joinNet(pin(tVb, 1), "VBAT");
+    const tVb = U6 && T(mx + 17, my + 60); if (tVb) joinNet(pin(tVb, 1), "VBAT", { opt: tVb });
     // RS-485 for Modbus field devices: a MAX3485 driven by a PIO UART (the RP2040's PIO serves any pins), DI from GP13, DE/RE# from GP14,
     // RO to GP15: in this order the three lines reach the transceiver's pins 4, 3 and 1 side by side, without crossing (GP12 is the card's CS)
     let rs485 = false;
@@ -1219,7 +1227,7 @@ function buildBoard() {
     }
     // every spare GPIO ends on a test pad, in two loose columns
     const fan = [];
-    // with the ESP32 on the board GPIO16–19 (SPI0), 21/24 (UART1), 22 (ready) and 27 (reset) belong to the bus between the boards
+    // with the ESP32 on the board GPIO16/17 (UART0), 18–21 (SPI0), 22 (ready) and 27 (reset) belong to the bus between the boards
     const left = [2, 3, 4, 5, 6], right = esp ? [] : [26, 24, 23, 22, 21, 20, 19, 18, 17, 16];
     left.forEach((g, i) => { const t = T(mx - 44 + rnd(0, 4), my - 28 + i * 6.2 + rnd(-.6, .6), -1); if (t) fan.push([gp(g), pin(t, 1), "GP" + g]); });
     right.forEach((g, i) => { const t = T(mx + 33 + rnd(0, 4), my - 3 + i * (right.length > 9 ? 3.4 : 4), 1); if (t) fan.push([gp(g), pin(t, 1), "GP" + g]); });
@@ -1230,15 +1238,15 @@ function buildBoard() {
       return [1, fromCorner];
     };
     fan.filter(f => f[0]).map(f => [f, key(f)]).sort((p, q) => p[1][0] - q[1][0] || p[1][1] - q[1][1])
-      .forEach(([[a, b, l]]) => link(a, b, l, { group: "gpio" }));
+      .forEach(([[a, b, l]]) => link(a, b, l, { group: "gpio", opt: b.part }));
 
     /* the rest of a working board: decoupling, the battery path, a second CC resistor, an I2C EEPROM */
-    { const cD = capOn("DVDD", mx + 10, my - 14, 6, "1u"); if (cD) { link(pin(U1, 45), pin(cD, 1), "DVDD", { w: 2.2, first: true }); link(pin(cD, 1), pin(U1, 50), "DVDD", { w: 2.2 }); } else power(pin(U1, 45), "DVDD"); }   // VREG_VOUT → its 1 µF → DVDD capOn("DVDD", mx + 14, my - 12, 7); capOn("3V3", mx + 14, my + 9, 8, "1u"); capOn("3V3", mx + 14, my - 7, 8); capOn("3V3", mx + 17, my + 3, 8);                    // 1 µF on the core supply
+    { const cD = capOn("DVDD", mx + 10, my - 14, 6, "1u"); if (cD) { link(pin(U1, 45), pin(cD, 1), "DVDD", { w: 2.2, first: true }); link(pin(cD, 1), pin(U1, 50), "DVDD", { w: 2.2 }); } else power(pin(U1, 45), "DVDD"); }   // VREG_VOUT → its 1 µF → DVDD (1 µF on the core supply)
     capOn("3V3", mx - 28, my - 14, 6);                     // flash
     capOn("VSYS", mx + 32, my - 29, 6, "10u"); capOn("3V3", mx + 33, my - 40, 8, "10u"); capOn("3V3", mx + 37, my - 40, 8, "10u");    // regulator in and out
     capOn("VSYS", mx + 33, my - 36, 7, "100n");                                    // VINA
-    capOn("V5", mx + 12, my + 40, 6, "4.7u"); capOn("VBAT", mx + 12, my + 33, 6, "4.7u");   // charger in and out
-    const D4 = placeFree("D4", mx + 26, my + 62, 0, sod123("D4 SS34"), 8);          // battery → VSYS, so the board runs without USB
+    if (U6) { capOn("V5", mx + 12, my + 40, 6, "4.7u"); capOn("VBAT", mx + 12, my + 33, 6, "4.7u"); }   // charger in and out
+    const D4 = U6 && placeFree("D4", mx + 26, my + 62, 0, sod123("D4 SS34"), 8);          // battery → VSYS, so the board runs without USB
     if (D4) { power(pin(D4, 2), "VBAT", 3); power(pin(D4, 1), "VSYS", 3); }
     const R22 = J1 ? placeFree("R22", pin(J1, 6).x, pin(J1, 6).y + 9, 1, chip2("R22"), 6) : null;   // straight below its pin, between the D- and VBUS lines        // CC2: both CC pins need their own 5.1k to be powered by a C-to-C cable
     if (R22 && J1) { link(pin(J1, 6), pin(R22, 1), "CC2a", { front: true }); gnd(pin(R22, 2)); }
@@ -1248,10 +1256,20 @@ function buildBoard() {
     if (U7 && J6) { gnd(pin(U7, 4)); gnd(pin(U7, 7)); gnd(pin(U7, 1)); gnd(pin(U7, 2)); gnd(pin(U7, 3)); power(pin(U7, 8), "3V3"); joinNet(pin(U7, 5), "GP0"); joinNet(pin(U7, 6), "GP1"); capOn("3V3", mx - 38, my - 62, 6); }
   }
 
-  /* ---- ESP32-S3 board: WROOM-1 module with its native USB (no USB-UART bridge, no auto-reset), an AMS1117, a BME680 and WS2812s ---- */
+  /* ---- ESP32-S3 board: WROOM-1 module with its native USB (no USB-UART bridge, no auto-reset), a BME680 and WS2812s; its 3.3 V comes from the first board ---- */
   B.pri = false;
   if (esp) {
-    const bx = Gw - Math.max(40, Math.min(mx - 9, Gw - mx - 120)) + VARS[VAR % VARS.length][2], by = Math.max(40, Math.min(Gh - 56, Math.round(Gh * 0.5)));
+    // A short board (a laptop window) cannot stack everything: the USB-C and the buttons need 56 cells above the module's centre (at 55
+    // the BOOT button's pad came within 0.5 px of the USB-C shell), the LED chain with its boost and level shifter 56 below it. Under
+    // 112 cells of height (672 px) the LED chain and its COLOR button are left out and the module keeps its place under the USB-C; what
+    // is fitted is then complete and wired, not squeezed together and left open. Below 1440 px of width the boost (left of the chain)
+    // shares its columns with the first board's lower parts and needs 2 cells more.
+    // From 105 cells (625 px) up to there a short chain still fits without moving the module: the boost and the level shifter where
+    // they are on a full board, three LEDs (two, a place further right, under 213 cells of width, where the boost would stand in the
+    // first board's lanes) and the COLOR button after them. At 104 cells the level shifter's row is the lanes' own. The narrow board
+    // stops a cell earlier (110): at 111 its lanes come a row lower.
+    const wsF = Gh >= (Gw - 144 < mx + 46 ? 114 : 112), nar = Gw < 213, ws = wsF || Gh >= 105 && Gh < (nar ? 111 : 112);
+    const bx = Gw - Math.max(40, Math.min(mx - 9, Gw - mx - 120)) + VARS[VAR % VARS.length][2], by = Math.max(56, Math.min(Gh - (wsF ? 56 : 35), Math.round(Gh * 0.5)));
     const U4 = place("U4", bx, by, 1, wroomS3());       // antenna towards the right edge; the bottom pins 15–26 face the bus, the left pins 1–14 face up
     if (U4) {
       const e = n => pin(U4, n);
@@ -1259,11 +1277,11 @@ function buildBoard() {
       if (Cb && B.v3N) link(B.v3N, pin(Cb, 1), "3V3", { w: 4.3, layer: "bottom", first: true, limit: 400000 });   // the 3V3 trunk from the regulator to the module's bulk cap (digest: ~0.4 mm)
       for (const [dx, dy] of [[-3, -3], [0, -3], [3, -3], [-3, 0], [0, 0], [3, 0], [-3, 3], [0, 3], [3, 3]])     // the ground pad, stitched through
         B.vias.push({ x: bx - 12 + dx, y: by + dy, dir: -1, net: GND(), r: 3.2, ep: true });
-      // I2C on IO41/IO42, a BME680 with its pull-ups
+      // I2C on IO41 (SDA) and IO1 (SCL), a BME680 with its pull-ups
       const SW3 = placeSw("SW3", bx + 8, by - 35, tact("SW3 EN")), SW4 = placeSw("SW4", bx - 8, by - 35, tact("SW4 BOOT"));
-      const SW6 = placeSw("SW6", bx - 7, by + 38, tact("SW6 COLOR"));
-      const U5 = placeFree("U5", bx + VARS[VAR % VARS.length][0], by + VARS[VAR % VARS.length][1], 0, lga8(), 10);
-      const R7 = Rx(bx + 24, by + 30, "4.7k"), R8 = Rx(bx + 28, by + 30, "4.7k");
+      const SW6 = ws ? placeSw("SW6", bx - (wsF ? 7 : 4), by + 38, tact("SW6 COLOR")) : null;
+      const U5 = Gh - by < 46 ? null : placeFree("U5", bx + VARS[VAR % VARS.length][0], by + VARS[VAR % VARS.length][1], 0, lga8(), 10);   // needs its room below the UART channel
+      const R7 = U5 && Rx(bx + 24, by + 30, "4.7k"), R8 = U5 && Rx(bx + 28, by + 30, "4.7k");
       if (U5) capOn("3V3", U5.cx - 3, U5.cy + 8, 8);
       if (U5) {
         link(e(34), pin(U5, 3), "SDA", { group: "sda" }); link(e(39), pin(U5, 4), "SCL", { group: "scl" });
@@ -1278,7 +1296,7 @@ function buildBoard() {
       if (SW4) { link(e(27), pin(SW4, 1), "IO0", { group: "io0" }); gnd(pin(SW4, 3)); }
       const R9 = placeFree("R9", bx + 2, by - 26, 1, chip2("R9"), 30);
       if (R9) { joinNet(pin(R9, 2), "EN"); power(pin(R9, 1), "3V3"); }
-      // no regulator here: the 3.3 V rail is shared with the RP2040 board (U3, 1 A LDO); the 5 V of this USB-C joins VSYS through a Schottky (D8)
+      // no regulator here: the 3.3 V rail is shared with the RP2040 board (U3, the TPS63031 buck-boost); the 5 V of this USB-C joins the 5 V node V5 through a Schottky (D8)
       const J7 = place("J7", bx - 24, 10, 0, usbc("J7 USB-C"));
       const D8 = placeFree("D8", bx - 4, 22, 0, sod123("D8 SS34"), 10), F3 = placeFree("F3", bx - 12, 19, 0, chip2("F3 PTC"), 10);
       if (D8) { power(pin(D8, 2), "VUSB", 3); if (B.v5L) link(pin(D8, 1), B.v5L, "V5", { w: 3, layer: "bottom", first: true, limit: 400000 }); else power(pin(D8, 1), "V5", 3); }   // the second USB feeds the 5 V node on the other board
@@ -1294,8 +1312,8 @@ function buildBoard() {
           link(pin(D7, 5), pin(J7, 2), "VUSB_IN", { w: 2.6, layer: "bottom", first: true, front: true }); }   // VBUS sense of the ESD array: its pin sits between D+ and D−, so it dives before the pair and the 5 V trunk box it in
       }
       // test pads on the debug nets: boot log UART0, EN, IO0
-      const tI = Tf(bx - 44, by + 27, 1, 8); if (tI) joinNet(pin(tI, 1), "IO0");
-      const tE = T(bx + 21, by - 30); if (tE) joinNet(pin(tE, 1), "EN");
+      const tI = Tf(bx - 44, by + 27, 1, 8); if (tI) joinNet(pin(tI, 1), "IO0", { opt: tI });
+      const tE = T(bx + 21, by - 30); if (tE) joinNet(pin(tE, 1), "EN", { opt: tE });
       // (no probe pads on the UART0 lines: the channel under the module is kept clear)
       const tG2 = T(bx - 44, by - 30); if (tG2) gnd(pin(tG2, 1));
       const t33 = T(bx - 44, by - 22); if (t33) power(pin(t33, 1), "3V3", 3);
@@ -1303,9 +1321,9 @@ function buildBoard() {
       // a UART: how an ESP32 serves as the Wi-Fi/BLE co-processor of a microcontroller (Adafruit AirLift, ESP-AT). The ESP32-S3 can put the SPI
       // slave on any pins through its GPIO matrix, so the pins are chosen to keep the lines in the same order on both boards.
       if (U1) {
-        const R20 = placeFree("R20", bx + 2, by - 25, 1, chip2("R20"), 30);   // GPIO26 resets the module through 1k, next to its buttons
+        const R20 = placeFree("R20", bx + 2, by - 25, 1, chip2("R20"), 30);   // GPIO27 resets the module through 1k and Q2, next to its buttons
         busLanes([
-          [gp(27), pin(R20, 1), "RP_RST", "spi_rst", true],   // GPIO27 → 1k → EN
+          [gp(27), pin(R20, 1), "RP_RST", "spi_rst", true],   // GPIO27 → 1k → Q2 (gate) → EN
           [gp(22), e(17), "SPI_RDY", "spi_rdy", false, "R"],        // GPIO22             ← IO9, data ready
           [gp(21), e(18), "SPI_CS", "spi_cs", false, "L"],          // GPIO21 (SPI0 CSn) → IO10
           [gp(20), e(19), "SPI_MISO", "spi_miso", false, "R"],      // GPIO20 (SPI0 RX)  ← IO11
@@ -1313,31 +1331,36 @@ function buildBoard() {
           [gp(18), e(21), "SPI_SCK", "spi_sck", false, "L"],        // GPIO18 (SPI0 SCK) → IO13
           [gp(16), e(36), "UART_TX", "uart_tx", false, "L"],        // GPIO16 (UART0 TX) → IO44 = RXD0; 33 R in series at the driver
           [gp(17), e(37), "UART_RX", "uart_rx", false, "R"],        // GPIO17 (UART0 RX) ← IO43 = TXD0, as on the Adafruit AirLift in UART mode; also the ROM boot log
-        ], mx + 46, bx - 50, (my + by) / 2 + 4);
+        ], mx + 46, bx - 50, Math.max((my + by) / 2 + 4, by - 5.5));
         // the reset is open-drain: the NMOS only pulls EN low, so a GPIO that is unpowered, high-Z or pulled down cannot hold the module in reset
         const Q2 = placeFree("Q2", bx + 2, by - 29, 0, sot23("Q2 2N7002"), 30), Rg = Rx(bx - 2, by - 22, "100k", 30);
         if (R20 && Q2) { link(pin(R20, 2), pin(Q2, 1), "RST_G", { group: "spi_rst_j", pre: true, layer: "top" }); joinNet(pin(Q2, 3), "EN", { group: "spi_rst_k" }); gnd(pin(Q2, 2));   // RST_G short and first: it once looped round the IO0 via
           if (Rg) { joinNet(pin(Rg, 1), "RST_G"); gnd(pin(Rg, 2)); } }
         else if (R20) joinNet(pin(R20, 2), "EN", { group: "spi_rst_j" });
         // at the ESP end: the ready line must not float while the module boots (10k down), the chip select idles high (10k up)
-        const yc = (my + by) / 2 + 4, Rrd = Rx(bx - 41, by - 16, "10k", 12), Rch = Rx(bx - 41, by - 6, "10k", 12);
+        const Rrd = Rx(bx - 41, by - 16, "10k", 12), Rch = Rx(bx - 41, by - 6, "10k", 12);
         if (Rrd) { link(e(17), pin(Rrd, 1), "SPI_RDY"); gnd(pin(Rrd, 2)); }
         if (Rch) { link(e(18), pin(Rch, 1), "SPI_CS"); power(pin(Rch, 2), "3V3"); }
       }
       // what makes it a working board: decoupling, the reset capacitor, a power LED
       capOn("3V3", bx + 12, by + 27, 8); capOn("3V3", bx + 6, by - 27, 7);
-      { const n = B.n.C++, Cen = placeFree("C" + n, bx - 9, by - 26, 1, chip2("C" + n), 30);
+      // the reset capacitor goes under the BOOT button; where the module sits right under the buttons (a short board) that place is
+      // taken and the nearest free one is among the USB lines, so it goes beside the EN button's pull-up instead
+      { const n = B.n.C++, Cen = by < 59 ? placeFree("C" + n, bx + 22, by - 24, 1, chip2("C" + n), 30) : placeFree("C" + n, bx - 9, by - 26, 1, chip2("C" + n), 30);
         if (Cen) { Cen.val = "1u"; joinNet(pin(Cen, 1), "EN"); gnd(pin(Cen, 2)); } }
       const R21 = Gh < 125 ? null : placeFree("R21", bx + 17, by + 46, 0, chip2("R21"), 14), D15 = Gh < 125 ? null : placeFree("D15", bx + 25, by + 46, 2, led0603("D15 PWR"), 14);   // turned round: its anode faces the resistor
       if (R21 && D15) { power(pin(R21, 1), "3V3", 2.6); link(pin(R21, 2), pin(D15, 2), "PWR_LED", { first: true }); gnd(pin(D15, 1)); B.leds.push({ pad: pin(D15, 2), key: "PWR", steady: true });
         const Rs = Rx(bx + 24, by + 47, "100", 8, 1), D16 = placeFree("D16", bx + 28, by + 47, 1, led0603("D16 STATUS"), 12, 8);   // clear of its neighbours by about its own size        // blue status LED on IO38, like the dev boards
         if (Rs && D16) { link(e(31), pin(Rs, 1), "STATUS", { group: "stat", layer: "auto" }); link(pin(Rs, 2), pin(D16, 2), "STAT_LED", { group: "stat", layer: "auto" }); gnd(pin(D16, 1)); B.leds.push({ pad: pin(D16, 2), key: "STAT", blue: true }); } }
-      // WS2812 chain along the bottom edge, from IO48. A 3.3 V GPIO cannot drive the data input of a 5 V WS2812 (VIH = 0.7 VDD), so the line goes
-      // through a 74AHCT1G125 buffer on 5 V and a 330 Ω series resistor. All of it on the top layer, so the signal can be followed.
-      const nLed = 5, ly = Gh - 12, lx0 = Gw - 26 - (nLed - 1) * 17;
+      // WS2812 chain along the bottom edge, from IO2. A 3.3 V GPIO cannot drive the data input of a 5 V WS2812 (VIH = 0.7 VDD), so the line goes
+      // through a SN74LV1T125 buffer (U11) on 5 V and a 330 Ω series resistor. All of it on the top layer, so the signal can be followed.
+      // The chain ends in the bottom right corner. On a wide board the module stands further from the right edge, and under 165 cells
+      // of height (990 px) the boost and the level shifter then came to lie in the channel under the module: there the chain keeps the
+      // place beside the module that it has at 1920 px instead.
+      const nLed = wsF ? 5 : !ws ? 0 : nar ? 2 : 3, ly = Gh - 12, lx0 = W > 1920 && Gh < 165 ? bx - 49 : Gw - (!wsF && nar ? 77 : 94);
       const LEDS = [], top = { layer: "top", limit: 400000, first: true };
-      // 5 V for the WS2812B: MT3608 boost from VSYS (VOUT = 0.6 V × (1 + 75k / 10k) = 5.1 V), 22 µH, SS34, 10 µF in, 22 µF + 100 µF out
-      { const U12 = placeFree("U12", lx0 - 30, ly - 10, 0, sot23_6("U12 MT3608"), 8), L2 = placeFree("L2", lx0 - 44, ly - 10, 0, ind("L2 22uH"), 8),
+      // 5 V for the WS2812B: MT3608 boost from VSYS (VOUT = 0.6 V × (1 + 73.2k / 10k) = 5.0 V), 22 µH, SS34, 10 µF in, 22 µF + 100 µF out
+      if (ws) { const U12 = placeFree("U12", lx0 - 30, ly - 10, 0, sot23_6("U12 MT3608"), 8), L2 = placeFree("L2", lx0 - 44, ly - 10, 0, ind("L2 22uH"), 8),
           D18 = placeFree("D18", lx0 - 30, ly - 22, 0, sod123("D18 SS34"), 8), Rf1 = Rx(lx0 - 22, ly - 20, "73.2k", 8, 1), Rf2 = Rx(lx0 - 22, ly - 14, "10k", 8, 1);
         if (U12 && L2 && D18 && Rf1 && Rf2) {
           power(pin(U12, 5), "VSYS", 3); power(pin(U12, 4), "VSYS", 3); gnd(pin(U12, 2)); L2.val = "22 uH, 1.5 A sat";
@@ -1372,7 +1395,7 @@ function buildBoard() {
   // component values for the BOM; part numbers of the chips
   const VALS = { R1: "1k", R2: "1k", R3: "27", R4: "27", R5: "5.1k", R6: "1k", R9: "10k", R10: "5.1k", R11: "1k", R12: "200k", R13: "100k", R14: "4.7k", R15: "4.7k",
     R18: "5.1k", R19: "330", R20: "1k", R21: "1k", R22: "5.1k", R23: "5.1k", R25: "120", R26: "10k", C1: "15p", C2: "15p", Y1: "12 MHz crystal, 3225",
-    U1: "RP2040", U2: "W25Q16JVSNIQ", U3: "TPS63031DSK (buck-boost 3.3 V, 800 mA, serves both boards)", U12: "MT3608 (5.1 V boost for the WS2812B)", U4: "ESP32-S3-WROOM-1-N8", U5: "BME680", U6: "MCP73831T-2ACI/OT", U7: "24C02",
+    U1: "RP2040", U2: "W25Q16JVSNIQ", U3: "TPS63031DSK (buck-boost 3.3 V, 800 mA, serves both boards)", U12: "MT3608 (5.0 V boost for the WS2812B)", U4: "ESP32-S3-WROOM-1-N8", U5: "BME680", U6: "MCP73831T-2ACI/OT", U7: "24C02",
     U10: "MAX3485EESA", U11: "SN74LV1T125", D1: "LED green", D2: "LED red", D3: "SS34", D4: "SS34", D8: "SS34", D9: "SS34", D18: "SS34", D17: "SMAJ5.0A TVS", D16: "LED blue", D5: "SM712", D6: "USBLC6-2SC6", D7: "USBLC6-2SC6", D15: "LED green",
     F1: "PTC resettable fuse, 2 A hold", F2: "PTC resettable fuse, 0.75 A hold", F3: "PTC resettable fuse, 0.75 A hold", Q2: "2N7002", J8: "JST PH 2-pin, protected 1S LiPo only" };
   for (const P of B.parts) { if (!P.val && VALS[P.name]) P.val = VALS[P.name]; if (/^D1\d$/.test(P.name) && P.list.length === 4) P.val = "WS2812B"; }
@@ -1391,7 +1414,7 @@ function buildBoard() {
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (inb(p.x + a, p.y + b)) occ[0][idx(p.x + a, p.y + b)] = net;
     } else {
       if (inb(p.x, p.y)) occ[0][idx(p.x, p.y)] = net;
-      if (p.dir >= 0 && (p.net || p.part.name === "U4")) for (let k = 1, n = (p.part.name === "U1" || p.part.name === "U8" || p.part.name === "U3") ? 4 : p.part.name === "U4" ? 6 : 2; k <= n; k++) claim(0, p.x + k * DX[p.dir], p.y + k * DY[p.dir], net);
+      if (p.dir >= 0 && (p.net || p.part.name === "U4")) for (let k = 1, n = (p.part.name === "U1" || p.part.name === "U3") ? 4 : p.part.name === "U4" ? 6 : 2; k <= n; k++) claim(0, p.x + k * DX[p.dir], p.y + k * DY[p.dir], net);
     }
   }
   // a pad is wider than its grid cell: every cell whose trace would touch the copper of the pad belongs to the pad's net,
@@ -1457,7 +1480,6 @@ function buildBoard() {
     const tr = { L: 0, net, w: 2.2, pts: simplify(cells), cells }; B.traces.push(tr); addCells(net, cells.map(c => [0, c.x, c.y, tr]));
   }
 
-  // the supply rails run on the bottom layer, a minimum spanning tree over their vias
   // the supply rails run on the bottom layer. Each via of a rail is routed onto the nearest copper of the rail already laid (any cell of it, not
   // one chosen via), the nearest via first; a via that reaches nothing starts a piece of its own, and the pieces are joined at the end.
   // A via counts as joined only when a route really reached it.
@@ -1510,8 +1532,6 @@ function buildBoard() {
         for (const r of roots.slice(0, -1)) { for (const i of placed.filter(j => f(j) === r).slice(0, 3)) if (join(i, 2, 120000, 2.6)) { ok = true; break; } if (ok) break; }
         if (!ok) break;
       }
-      const roots = new Set(placed.map(f));
-      if (roots.size > 1) (B.railLeft ||= []).push(name + ': ' + roots.size + ' pieces');
     }
   };
   UNDO = []; BASE = { occ: [occ[0].slice(), occ[1].slice()], dia: [dia[0].slice(), dia[1].slice()] };
@@ -1537,7 +1557,7 @@ function buildBoard() {
     for (const v of B.vias) if (v.net === net && !v.dead) { u('0:' + v.x + ',' + v.y, '1:' + v.x + ',' + v.y);
       /* copper joins a via only on the via's own cell (same key): a cell beside it does not reach its ring */ }
     const pads = []; for (const P of B.parts) for (const q of P.list) if (q.net === net) { const k = add('0:' + q.x + ',' + q.y), th = /th|slot/.test(q.shape); if (th) u(k, '1:' + q.x + ',' + q.y); pads.push(q);
-      for (const c of NC) if ((c[0] === 0 || th) && Math.abs(cpx(c[1]) - cpx(q.x)) <= q.w / 2 + 1 && Math.abs(cpx(c[2]) - cpx(q.y)) <= q.h / 2 + 1) u(k, c[0] + ':' + c[1] + ',' + c[2]); }
+      for (const c of NC) if ((c[0] === 0 || th) && Math.abs(cpx(c[1]) - cpx(q.x)) <= q.w / 2 + ONPAD && Math.abs(cpx(c[2]) - cpx(q.y)) <= q.h / 2 + ONPAD) u(k, c[0] + ':' + c[1] + ',' + c[2]); }
     for (const P of B.parts) { const g = new Map(); for (const q of P.list) if (q.net === net && q.tied) { const k = '0:' + q.x + ',' + q.y; if (g.has(q.tied)) u(g.get(q.tied), k); else g.set(q.tied, k); } }
     const groups = new Map(); for (const k of par.keys()) { const r = f(k); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(k); }
     return { groups: [...groups.values()].filter(g => pads.some(q => g.includes('0:' + q.x + ',' + q.y))), pads };
@@ -1559,16 +1579,31 @@ function buildBoard() {
         for (const c of byD(q, 0).slice(0, 6)) { const s1 = snap(), vb = viaNear({ x: c[1], y: c[2], dir: -1 }, net, 8, 4);   // 4 cells: the stub up onto the trace is >= 18 px of surface copper
           if (vb && route(1, v, vb, net, 2.2, { limit: 20000 }) && route(0, vb, { x: c[1], y: c[2], join: true }, net, 2.2, { limit: 4000 })) return true; back(s1); }
         return false; };
-      let ok = false, from = starts[0] || ownV[0];
+      const from = starts[0] || ownV[0];
       // a top join that goes a long way round (quality.js's detour rule; a VBAT join looped round U10's pins and shut RS_DE in) is taken
       // back the first time: the vias and the bottom are tried before it, and only if they fail is the long top way used
       const top = (q, c, any) => { const s0 = snap(), t = route(0, q, { x: c[1], y: c[2], join: true }, net, 2.2, { limit: 20000 }); if (!t || any) return !!t;
         const e = t.cells[t.cells.length - 1], dx = Math.abs(e.x - q.x), dy = Math.abs(e.y - q.y);
         if (plen(t.pts) <= 1.6 * (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * CS + 12) return true; back(s0); return false; };
+      const mend = () => { let ok = false;
       for (const q of starts) { if (ok) break; ok = byD(q, 0).slice(0, 8).some(c => top(q, c, false)); }
       for (const v of ownV) { if (ok) break; const s0 = snap(); ok = down(v, v); if (!ok) back(s0); }
       for (const q of starts) for (const minD of [3, 0]) { if (ok) break; const s0 = snap(), ev = escapeVia(q, net, 2.2, true, minD); if (!ev) continue; ok = down(ev.v, q); if (!ok) back(s0); }
       for (const q of starts) { if (ok) break; ok = byD(q, 0).slice(0, 8).some(c => top(q, c, true)); }
+      return ok; };
+      let ok = mend();
+      // the last resort, as for a single connection: a net whose copper fences the stray piece in is taken up, the piece is joined, and
+      // that net's connections are made again; kept only if every one of them finds its way back (a supply rail cut off by a signal
+      // that was routed before it: VUSB_IN under the second USB-C, boxed in by the EN line)
+      const s1 = B.steps;                 // it stops looking once it has cost MEND_MAX steps (where it worked, it took under half of that)
+      if (!ok) for (const n of ripNear([...starts, ...ownV], net)) { if (B.steps - s1 > MEND_MAX) break;
+        const recs = B.done.filter(Y => Y.net === n), s = save(), nf = (B.fail || []).length, done = [];
+        for (const Y of recs) rip(Y);
+        ok = mend();
+        if (ok) for (const Y of recs) { const m2 = logMark(), r2 = {}; if (!Y.run()) { ok = false; break; } took(m2, r2); done.push([Y, r2]); }
+        if (ok) { for (const [Y, r2] of done) Object.assign(Y, r2); break; }
+        restore(s); if (B.fail) B.fail.length = nf;
+      }
       if (!ok) { (B.fail ||= []).push('open ' + ([...netIds].find(e => e[1] === net)?.[0]) + '@' + from.x + ',' + from.y); break; }
     }
   }
@@ -1592,7 +1627,7 @@ function buildBoard() {
       T.forEach((t, j) => { if (!(t.L === 0 || th)) return;
         const ends = [t.pts[0], t.pts[t.pts.length - 1]].some(e => e && Math.abs(e[0] - cpx(q.x)) <= q.w / 2 && Math.abs(e[1] - cpx(q.y)) <= q.h / 2);   // drawn onto the pad (a trace's last cell may stop short of it)
         if (ends) { E.push([i, np + j]); return; }
-        for (const c of byT.get(t)) if (Math.abs(cpx(c[1]) - cpx(q.x)) <= q.w / 2 + 1 && Math.abs(cpx(c[2]) - cpx(q.y)) <= q.h / 2 + 1) { E.push([i, np + j]); break; } }); });
+        for (const c of byT.get(t)) if (Math.abs(cpx(c[1]) - cpx(q.x)) <= q.w / 2 + ONPAD && Math.abs(cpx(c[2]) - cpx(q.y)) <= q.h / 2 + ONPAD) { E.push([i, np + j]); break; } }); });
     for (let i = 0; i < np; i++) for (let j = i + 1; j < np; j++) if (pads[i].tied && pads[i].tied === pads[j].tied && B.parts.find(P => P.list.includes(pads[i])).list.includes(pads[j])) E.push([i, j]);
     const sq = new Map(); T.forEach((t, i) => { const cs = t.cells || []; for (let k = 1; k < cs.length; k++) { const a = cs[k - 1], b = cs[k];   // diagonal crossings, as in comps()
       if (Math.abs(b.x - a.x) !== 1 || Math.abs(b.y - a.y) !== 1) continue; const key = t.L + ':' + Math.min(a.x, b.x) + ',' + Math.min(a.y, b.y), o = (b.x - a.x) * (b.y - a.y) > 0 ? 1 : 2, e = sq.get(key);
@@ -1609,6 +1644,12 @@ function buildBoard() {
   e0();
   B.traces = B.traces.filter(t => !t.dead); B.vias = B.vias.filter(v => !v.dead);    // copper taken up by the rip-up or the pruning
   e0 = tick("trim"); const nTr = B.traces.length; trimTails(); B.tm.trimmed = nTr - B.traces.length; e0();
+  // the last word on every net, after the pruning and the trimming: still one piece, every pad on it? (a check only: nothing is mended here)
+  e0 = tick("verify");
+  for (const net of new Set(B.parts.flatMap(P => P.list.map(q => q.net)).filter(n => n && n !== GND()))) {
+    const { groups, pads } = comps(net), name = [...netIds].find(e => e[1] === net)?.[0];
+    if (pads.length > 1 && (groups.length !== 1 || pads.some(q => !groups[0].includes('0:' + q.x + ',' + q.y))) && !(B.fail || []).some(f => f.startsWith('open ' + name + '@'))) (B.fail ||= []).push('open ' + name + ' (final check)'); }
+  e0();
   if (B.fail && !B.fail.length) delete B.fail;                                    // a failure the rip-up mended leaves an empty list
   for (const g in B.routes) B.routes[g] = B.routes[g].filter(r => !r.dead);
   for (const n in B.netCells) B.netCells[n] = B.netCells[n].filter(c => !c[3].dead);
@@ -1644,9 +1685,12 @@ function placeLabels() {
     for (const d of [0, 6, 12, 18, 24]) cand.push([o[0], o[1] - 6 - d], [o[2] - w, o[1] - 6 - d], [o[0], o[3] + 6 + d], [o[2] - w, o[3] + 6 + d],
       [o[2] + 3 + d, my], [o[0] - 3 - w - d, my], [o[2] + 3 + d, my - 7], [o[0] - 3 - w - d, my - 7], [o[2] + 3 + d, my + 7], [o[0] - 3 - w - d, my + 7]);
     for (const d of [0, 6, 12, 18, 24]) for (const sx of [-24, -12, 12, 24]) cand.push([o[0] + sx, o[1] - 6 - d], [o[0] + sx, o[3] + 6 + d]);   // further, slid along the outline
+    const nBase = cand.length;                                // the spots below are only for a legend that would otherwise lie on copper
+    for (const d of [30, 36, 42]) for (const sx of [0, -24, 24, -48, 48]) cand.push([o[0] + sx, o[1] - 6 - d], [o[0] + sx, o[3] + 6 + d], [o[2] + 3 + d, my + sx / 2], [o[0] - 3 - w - d, my + sx / 2]);
     const nearH = hard.filter(r => ov(r, [o[0] - w - 40, o[1] - 40, o[2] + w + 40, o[3] + 40])), nearS = soft.filter(r => r.P !== P && ov(r, [o[0] - w - 40, o[1] - 40, o[2] + w + 40, o[3] + 40]));
     let best = null, bs = 1e9;
-    for (const [X, Y] of cand) { const b = box(X, Y);
+    for (const [k, [X, Y]] of cand.entries()) { const b = box(X, Y);
+      if (k >= nBase && bs < 10) break;                      // no pad, via or legend under the best spot so far: it stays
       if (b[0] < 10 || b[1] < 10 || b[2] > BW - 10 || b[3] > BH - 10) continue;
       const sc = nearH.filter(r => ov(b, r)).length * 10 + boxes.filter(r => ov(b, r, 1)).length * 10 + nearS.filter(r => ov(b, r)).length;
       if (sc < bs) { bs = sc; best = [X, Y]; if (!sc) break; } }
@@ -1761,14 +1805,13 @@ const later = (ms, fn) => events.push({ t: now + ms, fn });
 const SPEED = 420;                                         // one signal speed for the whole board, buttons included (px/s)
 function fire(r, dir = 1, opts = {}) {
   if (!r || (!opts.force && blk(r))) return;
-  (fire.n ||= {})[sideOf(r)] = (fire.n[sideOf(r)] || 0) + 1;
   pulses.push({ force: opts.force, r, dir, v: opts.speed || SPEED, t0: now, tail: 28, done: opts.done, arrived: false, glow: opts.glow !== false });   // speed: only the long RP → ESP reset line
 }
 const R = g => B.routes[g] || [];
-function chain(rs, dir, done, v, force, speed) {          // a signal through several routes in a row (e.g. via a series resistor)
+function chain(rs, dir, done, force, speed) {          // a signal through several routes in a row (e.g. via a series resistor)
   const list = (dir > 0 ? rs : rs.slice().reverse()).filter(Boolean);
   // only the last piece glows where it arrives: the joints between the pieces are not the end of the signal
-  const step = i => { if (i >= list.length) { done && done(); return; } fire(list[i], dir, { v, force, speed, glow: i === list.length - 1, done: () => step(i + 1) }); };
+  const step = i => { if (i >= list.length) { done && done(); return; } fire(list[i], dir, { force, speed, glow: i === list.length - 1, done: () => step(i + 1) }); };
   step(0);
 }
 const FADE = 30;                                                 // one fade time for every LED: on and off
@@ -1781,22 +1824,22 @@ function schedule() {
   const one = g => R(g)[0], has = g => R(g).length > 0;
   let espNewFrame = () => {};
   // the lines of the bus between the boards: the end pieces and the lane, as one signal
-  const line = g => B.routes[g + "_m"] ? [one(g + "_a"), one(g + "_m"), one(g + "_b")].filter(Boolean) : R(g), hasLine = g => line(g).length > 0;
-  const send = (g, dir, done) => { if (st.rp === "run" && st.esp === "run") chain(line(g), dir, done, 520); };
+  const line = g => has(g + "_m") ? [one(g + "_a"), one(g + "_m"), one(g + "_b")].filter(Boolean) : R(g), hasLine = g => line(g).length > 0;
+  const send = (g, dir, done) => { if (st.rp === "run" && st.esp === "run") chain(line(g), dir, done); };
   const burst = (groups, waves, gap, outOnly) => {             // a clocked transfer: the clock every wave, data lines now and then
     for (let w = 0; w < waves; w++) later(w * gap, () => {
       const back = !outOnly && w >= waves / 2;
-      fire(one(groups[0]), 1, { v: 300 });
-      for (const g of groups.slice(1)) if (has(g) && Math.random() < .6) later(rnd(0, 60), () => fire(one(g), back ? -1 : 1, { v: 300 }));
+      fire(one(groups[0]), 1);
+      for (const g of groups.slice(1)) if (has(g) && Math.random() < .6) later(rnd(0, 60), () => fire(one(g), back ? -1 : 1));
     });
   };
   const ledGlow = key => { const L = B.leds.find(l => l.key === key); if (L) { const q = L.pad.part || L.pad; glowAt(cpx(q.cx), cpx(q.cy), LEDC[key], 400, 20, true); } };
-  const qspi = () => { fire(one("QSPI_SS"), 1, { v: 300 }); burst(["QSPI_SCLK", "QSPI_SD0", "QSPI_SD1", "QSPI_SD2", "QSPI_SD3"], ri(2, 6), 160); };
+  const qspi = () => { fire(one("QSPI_SS"), 1); burst(["QSPI_SCLK", "QSPI_SD0", "QSPI_SD1", "QSPI_SD2", "QSPI_SD3"], ri(2, 6), 160); };
   if (has("QSPI_SCLK")) every(2.5, 7, qspi);
   if (has("usbp")) every(3, 7, () => { const waves = ri(2, 4);
     for (let w = 0; w < waves; w++) later(w * 260, () => { const d = w % 2 ? -1 : 1; chain(R("usbp"), d); chain(R("usbm"), d); }); });
   if (has("sd_clk")) every(3, 8, () => {                         // a block read from the card
-    fire(one("sd_cs"), 1, { v: 300 }); later(120, () => burst(["sd_clk", "sd_mosi", "sd_miso"], ri(3, 7), 150)); });
+    fire(one("sd_cs"), 1); later(120, () => burst(["sd_clk", "sd_mosi", "sd_miso"], ri(3, 7), 150)); });
   if (has("q_sda")) every(2.5, 6, () => { fire(one("q_scl"), 1); fire(one("q_sda"), 1, { done: () => later(rnd(100, 260), () => fire(one("q_sda"), -1)) }); });
   if (hasLine("uart_tx")) every(3.5, 9, () => {                  // RP2040 asks, the ESP32 answers
     send("uart_tx", 1, () => later(rnd(150, 600), () => send("uart_rx", -1))); });
@@ -1806,7 +1849,7 @@ function schedule() {
   // WS2812: each LED keeps its colour until the next frame reaches it. A frame is clocked in down the chain (the pulse is visible on the top
   // layer) and every LED latches its new colour when the data stops, as the real parts do.
   if (has("ws0")) {
-    const leds = B.leds.filter(l => l.ws), n = leds.length, rgb = s => s.split(",").map(Number), off = [0, 0, 0];
+    const leds = B.leds.filter(l => l.ws && l.pad), n = leds.length, rgb = s => s.split(",").map(Number), off = [0, 0, 0];
     const green = rgb(C.led), amber = [245, 178, 66], cyan = [110, 190, 255]; let hue;
     const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
     wsLeds = leds.map(l => ({ l, cur: off.slice(), tgt: off.slice() }));
@@ -1824,7 +1867,7 @@ function schedule() {
       const steps = [{ rs: [...R("ws0")], i: 0 }];
       for (let i = 1; i < n; i++) if (has("ws" + i)) steps.push({ rs: [one("ws" + i)], i });
       const run = k => { if (k >= steps.length) { done(); return; }                // every frame travels on its own; each LED takes it when it arrives
-        chain(steps[k].rs, 1, () => { wsLeds[steps[k].i].tgt = cols[steps[k].i] || off; run(k + 1); }, 420, k > 0); };   // data already inside the chain keeps going even if the ESP resets
+        chain(steps[k].rs, 1, () => { const w = wsLeds[steps[k].i]; if (w) w.tgt = cols[steps[k].i] || off; run(k + 1); }, k > 0); };   // data already inside the chain keeps going even if the ESP resets
       run(0);
     };
     // the ESP32 sends a new frame (after its COLOUR button, after a boot, and now and then by itself)
@@ -1847,46 +1890,46 @@ function schedule() {
     if (hasLine("spi_rdy") && Math.random() < .7) send("spi_rdy", -1, go); else go();
   });
   if (has("rs_tx")) every(3, 7, () => {
-    (has("rs_de") ? (f => fire(one("rs_de"), 1, { v: 320, done: f })) : (f => f()))(() => fire(one("rs_tx"), 1, { v: 280, done: () => { fire(one("rs_a"), 1); fire(one("rs_b"), 1, { done: () => later(rnd(250, 700), () => {
-      fire(one("rs_a"), -1); fire(one("rs_b"), -1, { done: () => fire(one("rs_rx"), -1, { v: 280 }) }); }) }); } }));
+    (has("rs_de") ? (f => fire(one("rs_de"), 1, { done: f })) : (f => f()))(() => fire(one("rs_tx"), 1, { done: () => { fire(one("rs_a"), 1); fire(one("rs_b"), 1, { done: () => later(rnd(250, 700), () => {
+      fire(one("rs_a"), -1); fire(one("rs_b"), -1, { done: () => fire(one("rs_rx"), -1) }); }) }); } }));
   });
   if (has("led")) every(1.8, 1.8, () => chain(R("led"), 1, () => ledGlow("D1")));
   if (has("chg")) every(3.6, 3.6, () => chain(R("chg"), 1, () => ledGlow("D2")));
-  if (has("vsense")) every(4, 9, () => fire(one("vsense"), -1, { v: 220 }));
+  if (has("vsense")) every(4, 9, () => fire(one("vsense"), -1));
   if (has("gpio")) every(.7, 2.2, () => { const n = Math.random() < .3 ? 2 : 1;
-    for (let k = 0; k < n; k++) later(k * rnd(80, 300), () => fire(pick(R("gpio")), 1, { v: rnd(180, 280) })); });
+    for (let k = 0; k < n; k++) later(k * rnd(80, 300), () => fire(pick(R("gpio")), 1)); });
   if (has("swd")) every(16, 30, () => { for (let w = 0; w < 5; w++) later(w * 200, () => fire(R("swd")[1], 1)); });                     // only the chip drives the SWD pads (SWDIO reply); the debugger side is not on the board
   // the status LED of the ESP32 beats like a heart (two quick beats), as long as the module runs
   if (has("stat")) every(1.3, 1.3, () => { if (st.esp !== "run") return;
-    const beat = () => chain(R("stat"), 1, () => hbBeats.push(now), 260); beat(); later(330, beat); });
+    const beat = () => chain(R("stat"), 1, () => hbBeats.push(now)); beat(); later(330, beat); });
   // ---- the buttons are the user's: nothing presses them and no signal runs towards them; a press sends a level from the switch to its chip ----
   const rpReset = () => { st.rp = "reset"; for (const p of pulses) if (!p.force && blk(p.r)) p.dead = true; if (!held.SW2) later(250, rpBoot); };   // the level may arrive after a short tap is over
   const espReset = () => { st.esp = "reset"; for (const p of pulses) if (!p.force && blk(p.r)) p.dead = true; hbBeats.length = 0; if (!held.SW3) later(250, espBoot); };
-  const usbTalk = (g1, g2, waves) => { for (let w = 0; w < waves; w++) later(w * 260, () => { const d = w % 2 ? -1 : 1; chain(R(g1), d, null, 300, true); chain(R(g2), d, null, 300, true); }); };
+  const usbTalk = (g1, g2, waves) => { for (let w = 0; w < waves; w++) later(w * 260, () => { const d = w % 2 ? -1 : 1; chain(R(g1), d, null, true); chain(R(g2), d, null, true); }); };
   const espBoot = () => {
     if (held.SW3 || st.esp !== "reset") return;
     if (held.SW4) { st.esp = "boot-loader"; usbTalk("usb2p", "usb2m", 3); return; }              // IO0 low at reset: ROM download mode, the PC sees the USB device
     st.esp = "boot";
-    for (let k = 0; k < 7; k++) later(k * 170, () => chain(line("uart_rx"), -1, null, 300, true));   // the ROM boot log on UART0 (TXD0) runs to the RP2040
+    for (let k = 0; k < 7; k++) later(k * 170, () => chain(line("uart_rx"), -1, null, true));   // the ROM boot log on UART0 (TXD0) runs to the RP2040
     later(1500, () => { if (st.esp !== "boot") return; st.esp = "run"; espNewFrame(); });          // the firmware is up: the LEDs get a frame
   };
   const rpBoot = () => {
     if (held.SW2 || st.rp !== "reset") return;
     if (held.SW1) { st.rp = "boot-loader"; usbTalk("usbp", "usbm", 3); return; }                  // QSPI_SS low at reset: the ROM shows the RPI-RP2 drive on USB
-    st.rp = "boot"; fire(one("QSPI_SS"), 1, { v: 300, force: true }); burst(["QSPI_SCLK", "QSPI_SD0", "QSPI_SD1", "QSPI_SD2", "QSPI_SD3"], 5, 150, true);
+    st.rp = "boot"; fire(one("QSPI_SS"), 1, { force: true }); burst(["QSPI_SCLK", "QSPI_SD0", "QSPI_SD1", "QSPI_SD2", "QSPI_SD3"], 5, 150, true);
     later(1100, () => { if (st.rp !== "boot") return; st.rp = "run";                              // the firmware is up and resets the ESP32 over the bus (GPIO27 → Q2 → EN)
       // 0.3 s after it is up; the line runs between the two boards (up to ~2000 px on a wide screen), so its edge travels faster than the
       // board's usual signal speed: it reaches EN within 1.5 s, and the ESP32 resets well within 2 s of the RP2040 being back (rule 9)
       later(300, () => { if (st.rp !== "run") return;
         const rs = [...line("spi_rst"), R("spi_rst_j")[0], R("spi_rst_k")[0]].filter(Boolean), len = rs.reduce((a, r) => a + (r.len || 0), 0);
-        chain(rs, 1, () => { espReset(); }, 420, true, Math.max(SPEED, len / 1.5)); }); });
+        chain(rs, 1, espReset, true, Math.max(SPEED, len / 1.5)); }); });
   };
-  const sig = (g, then) => has(g) ? fire(one(g), -1, { v: 650, force: true, done: then }) : then && then();
+  const sig = (g, then) => has(g) ? fire(one(g), -1, { force: true, done: then }) : then && then();
   btn = {
     down(name) {
       if (held[name]) return; held[name] = true;
       const P = B.parts.find(q => q.name === name); if (P) presses.push({ P, t0: now, name });
-      if (name === "SW1") sig("bootsel", () => { if (has("QSPI_SS")) fire(one("QSPI_SS"), -1, { v: 300, force: true }); });
+      if (name === "SW1") sig("bootsel", () => { if (has("QSPI_SS")) fire(one("QSPI_SS"), -1, { force: true }); });
       if (name === "SW2") sig("run", rpReset);
       if (name === "SW3") sig("en", espReset);
       if (name === "SW4") sig("io0");
@@ -1899,24 +1942,56 @@ function schedule() {
       if (name === "SW3") later(250, espBoot);
     } };
 }
-const trunkCache = new Map();
-function trunkRoute(tr) { if (!trunkCache.has(tr)) { const r = { pts: tr.pts.map(p => [p[0], p[1], tr.L]) }; r.cum = [0];
-  for (let i = 1; i < r.pts.length; i++) r.cum.push(r.cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1])); r.len = r.cum[r.cum.length - 1]; trunkCache.set(tr, r); }
-  return trunkCache.get(tr); }
-
 /* ======================= frame ======================= */
 let base, lit, lens, lensCtx;
 const LR = 170;
 function lensAlpha(x, y) { if (!mouse.on) return 0; const d = Math.hypot(x - mouse.sx, y - mouse.sy) / LR; return d >= 1 ? 0 : (1 - d) * .95; }
-let ready = false, running = false;
-// a hidden tab draws nothing and the signals' clock stands still (everything runs on `now`, which only the frames advance); it goes on when the tab is back
-const next = () => { if (document.hidden) running = false; else requestAnimationFrame(frame); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !running && !reduce.matches) { running = true; frame.last = 0; requestAnimationFrame(frame); } });
+// A hidden tab and reduced motion draw nothing and the signals' clock stands still (everything runs on `now`, which only the frames
+// advance); wake() starts the loop when both are over. There is at most one request at a time (raf), so never two loops.
+let raf = 0, last = 0;                                  // last: the time of the previous frame, 0 = the clock starts again here
+let dirty = true, moved = false, lensOn = false;        // dirty: the canvas is out of date; moved: the previous frame drew something that moves
+const still = () => reduce.matches || document.hidden;
+function wake() { if (!raf && B && !still()) raf = requestAnimationFrame(frame); }
+// what a pulse would draw now: nothing before its start, past its end, or on the bottom layer away from the lens
+function seen(p) { const run = (now - p.t0) / 1000 * p.v, head = p.dir > 0 ? run : p.r.len - run;
+  for (let k = 0; k <= p.tail; k += 2.5) { const q = at(p.r, head - p.dir * k); if (q && (q[2] !== 1 || lensAlpha(q[0], q[1]) > .01)) return true; } return false; }
 function frame(t) {
-  if (!ready) { next(); return; }                 // the board is built after the first paint
-  const dt = Math.min(50, t - (frame.last || t)); frame.last = t; now += dt;
-  ctx.drawImage(base, 0, 0, W, H);
-  mouse.sx += (mouse.x - mouse.sx) * .18; mouse.sy += (mouse.y - mouse.sy) * .18;
+  raf = 0; if (still()) { last = 0; return; }
+  const dt = Math.min(50, t - (last || t)); last = t; now += dt;
+  // first everything moves on; the canvas is drawn again only if something on it changes, or changed in the previous frame
+  let busy = mouse.on !== lensOn; lensOn = mouse.on;
+  if (mouse.on) { const dx = mouse.x - mouse.sx, dy = mouse.y - mouse.sy; if (dx || dy) { busy = true; const f = Math.hypot(dx, dy) < .1 ? 1 : .18; mouse.sx += dx * f; mouse.sy += dy * f; } }
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].t <= now) { const e = events.splice(i, 1)[0]; e.fn(); }
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i]; if (p.dead) { pulses.splice(i, 1); continue; }
+    const run = (now - p.t0) / 1000 * p.v;
+    if (!p.arrived && run >= p.r.len) { p.arrived = true; const end = at(p.r, p.dir > 0 ? p.r.len : 0); if (p.glow && end && end[2] === 0) glowAt(end[0], end[1], C.pulse, 380, 9); p.done && p.done(); }
+    if (run > p.r.len + p.tail) pulses.splice(i, 1);
+  }
+  const k = 1 - Math.exp(-dt / FADE);
+  for (const w of wsLeds) for (let i = 0; i < 3; i++) { const d = w.tgt[i] - w.cur[i]; if (Math.abs(d) < .4) w.cur[i] = w.tgt[i]; else { w.cur[i] += d * k; busy = true; } }
+  for (let i = presses.length - 1; i >= 0; i--) { const q = presses[i], lk = latched[q.name]; if (q.t1 && now - q.t1 >= 350) { presses.splice(i, 1); continue; }
+    if (!q.t1 && !lk && now - q.t0 >= HOLD) { latched[q.name] = true; q.flash = now; }          // held long enough: it latches down
+    if (q.t1 || !lk || now - q.flash < 500) busy = true; }                                      // (a latched one is a still picture after its ripple)
+  if (hbBeats.length > 6) hbBeats.splice(0, hbBeats.length - 6);
+  let beat = 0; for (const b of hbBeats) { const d = now - b; if (d >= 0) beat = Math.max(beat, Math.min(1, d / (FADE / 2)) * Math.exp(-d / (FADE * 2))); }
+  for (let i = glows.length - 1; i >= 0; i--) if (now - glows[i].t0 >= glows[i].dur) glows.splice(i, 1);
+  busy ||= beat >= .02 || glows.length > 0 || pulses.some(seen);
+  if (busy || moved || dirty) draw(beat);
+  moved = busy; dirty = false; wake();
+}
+// Only the places the previous frame drew on are wiped (with the board's own pixels), not the whole canvas. A place is a box in device
+// pixels round something drawn: mark() notes it, for every single thing that draw() draws.
+let marks = [];
+function mark(x, y, r, x1 = x, y1 = y) { const kx = cv.width / W, ky = cv.height / H, a = Math.max(0, Math.floor((x - r) * kx) - 1), b = Math.max(0, Math.floor((y - r) * ky) - 1);
+  const w = Math.min(cv.width, Math.ceil((x1 + r) * kx) + 1) - a, h = Math.min(cv.height, Math.ceil((y1 + r) * ky) + 1) - b; if (w > 0 && h > 0) marks.push([a, b, w, h]); }
+function wipe(all) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (all) ctx.drawImage(base, 0, 0); else for (const [x, y, w, h] of marks) ctx.drawImage(base, x, y, w, h, x, y, w, h);
+  ctx.restore(); marks = [];
+}
+function draw(beat) {
+  wipe(dirty);
   if (mouse.on) {   // the cursor clears the mask: copper of both layers, the top layer always over the bottom
     const x0 = mouse.sx - LR, y0 = mouse.sy - LR;
     lensCtx.globalCompositeOperation = "copy";
@@ -1925,17 +2000,14 @@ function frame(t) {
     const g = lensCtx.createRadialGradient(LR, LR, 0, LR, LR, LR);
     g.addColorStop(0, "rgba(0,0,0,.92)"); g.addColorStop(.5, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)");
     lensCtx.fillStyle = g; lensCtx.fillRect(0, 0, LR * 2, LR * 2);
-    ctx.drawImage(lens, 0, 0, LR * 2 * dpr, LR * 2 * dpr, x0, y0, LR * 2, LR * 2);
+    ctx.drawImage(lens, 0, 0, LR * 2 * dpr, LR * 2 * dpr, x0, y0, LR * 2, LR * 2); mark(mouse.sx, mouse.sy, LR);
   }
-  // due events, then the moving signals
-  for (let i = events.length - 1; i >= 0; i--) if (events[i].t <= now) { const e = events.splice(i, 1)[0]; e.fn(); }
-  for (let i = pulses.length - 1; i >= 0; i--) {
-    if (pulses[i].dead) { pulses.splice(i, 1); continue; }
+  for (let i = pulses.length - 1; i >= 0; i--) {                 // the moving signals
     const p = pulses[i], run = (now - p.t0) / 1000 * p.v, head = p.dir > 0 ? run : p.r.len - run;
-    if (!p.arrived && run >= p.r.len) { p.arrived = true; const end = at(p.r, p.dir > 0 ? p.r.len : 0); if (p.glow && end && end[2] === 0) glowAt(end[0], end[1], C.pulse, 380, 9); p.done && p.done(); }
-    if (run > p.r.len + p.tail) { pulses.splice(i, 1); continue; }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (let k = 0; k <= p.tail; k += 2.5) {
       const q = at(p.r, head - p.dir * k); if (!q) continue;
+      x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
       let a = (1 - k / p.tail) * .9; if (q[2] === 1) a *= lensAlpha(q[0], q[1]);
       if (a <= .01) continue;
       ctx.fillStyle = `rgba(${C.pulse},${a})`; ctx.beginPath(); ctx.arc(q[0], q[1], k === 0 ? 2.2 : 1.6, 0, 7); ctx.fill();
@@ -1944,23 +2016,21 @@ function frame(t) {
     if (q) { let a = .5; if (q[2] === 1) a *= lensAlpha(q[0], q[1]); if (a > .01) {
       const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], 9); g.addColorStop(0, `rgba(${C.pulse},${a})`); g.addColorStop(1, `rgba(${C.pulse},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 7); ctx.fill(); } }
+    if (x1 >= x0) mark(x0, y0, 9, x1, y1);
   }
-  const k = 1 - Math.exp(-dt / FADE);
   for (const w of wsLeds) {                                  // the mixed colour of the LED: it holds until the next frame reaches it
-    for (let i = 0; i < 3; i++) w.cur[i] += (w.tgt[i] - w.cur[i]) * k;
     const lvl = Math.max(...w.cur) / 255; if (lvl < .03) continue;
     const c = w.cur.map(v => Math.round(Math.min(255, v / lvl))), x = cpx(w.l.pad.cx), y = cpx(w.l.pad.cy);
     const g = ctx.createRadialGradient(x, y, 0, x, y, 38); g.addColorStop(0, `rgba(${c},${.7 * lvl})`); g.addColorStop(1, `rgba(${c},0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 38, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 38, 0, 7); ctx.fill(); mark(x, y, 38);
     ctx.fillStyle = `rgba(${c},${.9 * lvl})`; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.fill();
     ctx.fillStyle = `rgba(255,255,255,${.55 * lvl})`; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
   }
   for (let i = presses.length - 1; i >= 0; i--) {                // a pressed tactile switch: lit while held; after HOLD ms it latches down
-    const q = presses[i], rel = q.t1 ? (now - q.t1) / 350 : 0; if (rel >= 1) { presses.splice(i, 1); continue; }
-    const x = cpx(q.P.cx), y = cpx(q.P.cy), age = now - q.t0, a = Math.min(1, age / 90) * (1 - rel), lk = latched[q.name];
-    if (!q.t1 && !lk && age >= HOLD) { latched[q.name] = true; q.flash = now; }
+    const q = presses[i], rel = q.t1 ? (now - q.t1) / 350 : 0;
+    const x = cpx(q.P.cx), y = cpx(q.P.cy), age = now - q.t0, a = Math.min(1, age / 90) * (1 - rel), lk = latched[q.name]; mark(x, y, 49);
     ctx.fillStyle = `rgba(${C.pulse},${.5 * a})`; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill();
-    if (lk && q.flash) {                                                     // latched: a ripple, then a steady double ring with a lock dot
+    if (lk && q.flash) {                                                     // latched: a ripple, then a steady lock dot beside the lit cap
       const f = Math.min(1, (now - q.flash) / 500); ctx.strokeStyle = `rgba(${C.pulse},${.9 * (1 - f)})`; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(x, y, 21 + f * 26, 0, 7); ctx.stroke();
     }
@@ -1968,32 +2038,33 @@ function frame(t) {
       ctx.fillStyle = `rgba(${C.pulse},${1 - rel})`; ctx.beginPath(); ctx.arc(x + 15, y - 15, 3.4, 0, 7); ctx.fill(); }
   }
   for (const l of B.leds) if (l.steady || l.blue) {                              // the power LED is on; the blue status LED beats
-    let a = .9; if (l.blue) { a = 0; for (const b of hbBeats) { const d = now - b; if (d >= 0) a = Math.max(a, Math.min(1, d / (FADE / 2)) * Math.exp(-d / (FADE * 2))); } hbBeats.length > 6 && hbBeats.splice(0, hbBeats.length - 6); }
-    if (a < .02) continue;
+    const a = l.blue ? beat : .9; if (a < .02) continue;
     const q = l.pad.part, x = cpx(q.cx), y = cpx(q.cy), rgb = LEDC[l.key], R = l.blue ? 24 : 19, g = ctx.createRadialGradient(x, y, 0, x, y, R);
     g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.35, `rgba(${rgb},${(l.blue ? .65 : .45) * a})`); g.addColorStop(1, `rgba(${rgb},0)`);
-    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); mark(x, y, R);
     ctx.fillStyle = `rgba(${rgb},${a})`; ctx.beginPath(); ctx.roundRect(x - 6, y - 3, 12, 6, 2); ctx.fill();
     ctx.fillStyle = `rgba(255,255,255,${.7 * a})`; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill();
   }
   for (let i = glows.length - 1; i >= 0; i--) {
-    const g0 = glows[i], f = (now - g0.t0) / g0.dur; if (f >= 1) { glows.splice(i, 1); continue; }
+    const g0 = glows[i], f = (now - g0.t0) / g0.dur;
     const a = Math.sin(Math.PI * Math.min(1, f * 1.6)) * (1 - f * .4), g = ctx.createRadialGradient(g0.x, g0.y, 0, g0.x, g0.y, g0.r);
     g.addColorStop(0, `rgba(${g0.rgb},${(g0.core ? 1 : .75) * a})`); g.addColorStop(1, `rgba(${g0.rgb},0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(g0.x, g0.y, g0.r, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(g0.x, g0.y, g0.r, 0, 7); ctx.fill(); mark(g0.x, g0.y, g0.r);
     if (g0.core) { ctx.fillStyle = `rgba(${g0.rgb},${a})`; ctx.beginPath(); ctx.roundRect(g0.x - 6, g0.y - 3, 12, 6, 2); ctx.fill(); ctx.fillStyle = `rgba(255,255,255,${.7 * a})`; ctx.beginPath(); ctx.arc(g0.x, g0.y, 1.8, 0, 7); ctx.fill(); }
   }
-  if (!reduce.matches) next();
 }
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w * dpr; c.height = h * dpr; const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, x]; };
 function paint() {
-  let bx, lx; [base, bx] = mk(W, H); [lit, lx] = mk(W, H); drawBoard(bx, false); drawBoard(lx, true);
-  [lens, lensCtx] = mk(LR * 2, LR * 2);
-  if (reduce.matches) ctx.drawImage(base, 0, 0, W, H);
+  const [b, bx] = mk(W, H), [l, lx] = mk(W, H); drawBoard(bx, false); drawBoard(lx, true);
+  // the board as the canvas shows it, pixel for pixel (a phone's is scaled down here, once): a frame copies pieces of it
+  base = document.createElement("canvas"); base.width = Math.round(VW * dpr); base.height = Math.round(VH * dpr); base.getContext("2d").drawImage(b, 0, 0, base.width, base.height);
+  lit = l; [lens, lensCtx] = mk(LR * 2, LR * 2); dirty = true;
 }
+const showStill = () => { if (reduce.matches && base) wipe(true); };   // reduced motion: the bare board, no loop
 // Packs a graph of plain objects, arrays, Maps, Sets and typed arrays (shared references kept) into JSON text, and back.
+const TYPED = { Int32Array, Uint8Array, Float32Array, Float64Array, Int16Array, Uint16Array };   // the only constructors a stored board may name
 const packBoard = root => {
-  const seen = new Map(), ids = new Map(), T = [], TA = ["Int32Array", "Uint8Array", "Float32Array", "Float64Array", "Int16Array", "Uint16Array"];
+  const seen = new Map(), ids = new Map(), T = [];
   const walk = v => { if (!v || typeof v !== "object") return; const n = seen.get(v) || 0; seen.set(v, n + 1); if (n) return;
     if (v instanceof Map) for (const [k, x] of v) { walk(k); walk(x); } else if (v instanceof Set) for (const x of v) walk(x);
     else if (ArrayBuffer.isView(v)) return; else for (const k in v) walk(v[k]); };
@@ -2016,7 +2087,7 @@ const unpackBoard = text => {
     if ("\u0001r" in v) { const i = v["\u0001r"]; if (done[i] === undefined) { done[i] = shell(T[i]); fill(done[i], T[i]); } return done[i]; }
     if ("\u0001u" in v) return undefined; if ("\u0001n" in v) return Number(v["\u0001n"]);
     const o = shell(v); fill(o, v); return o; };
-  const shell = b => Array.isArray(b) ? [] : "\u0001m" in b ? new Map() : "\u0001s" in b ? new Set() : "\u0001t" in b ? new globalThis[b["\u0001t"]](b.d) : {};
+  const shell = b => Array.isArray(b) ? [] : "\u0001m" in b ? new Map() : "\u0001s" in b ? new Set() : "\u0001t" in b ? new TYPED[b["\u0001t"]](b.d) : {};
   const fill = (o, b) => { if (Array.isArray(b)) { for (const x of b) o.push(dec(x)); return; }
     if ("\u0001m" in b) { for (const [k, x] of b["\u0001m"]) o.set(dec(k), dec(x)); return; }
     if ("\u0001s" in b) { for (const x of b["\u0001s"]) o.add(dec(x)); return; } if ("\u0001t" in b) return;
@@ -2024,37 +2095,37 @@ const unpackBoard = text => {
   return dec(top);
 };
 
-// The finished board is kept in the browser, keyed by the board code's version (filled in by the build) and the viewport, so a
-// repeat visit draws it at once instead of routing it again. Only what drawing and the signals use is kept; at most 4 sizes.
-const BOARD_VER = "63c37b34c4", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"];
-const boardKey = () => "pcb7:" + BOARD_VER + ":" + VW + "x" + VH;
-function loadBoard() {
-  try { const txt = localStorage.getItem(boardKey()); if (!txt) return false;
-    const o = unpackBoard(txt); Gw = o.Gw; Gh = o.Gh; VAR = o.VAR; netIds.clear(); for (const [k, x] of o.ids) netIds.set(k, x);
-    B = Object.assign(o.B, { route, tm: {}, cached: true }); if (!B.fail) delete B.fail; return true;   // (B.comps, a check-only hook, exists only after a real build)
-  } catch (e) { B = null; return false; } }
-function saveBoard() {
-  try { const o = {}; for (const k of KEEP) if (k in B) o[k] = B[k];
-    o.traces = B.traces.map(t => { const { cells, ...r } = t; return r; });   // the grid cells only matter while routing
-    const key = boardKey(), list = JSON.parse(localStorage.getItem("pcb7:list") || "[]").filter(k => k !== key && localStorage.getItem(k));
-    for (const k of Object.keys(localStorage)) if (k.startsWith("pcb6:") || k.startsWith("pcb7:") && k !== "pcb7:list" && !k.startsWith("pcb7:" + BOARD_VER + ":")) localStorage.removeItem(k);   // an older board code
-    while (list.length >= 4) localStorage.removeItem(list.shift());
-    localStorage.setItem(key, packBoard({ B: o, Gw, Gh, VAR, ids: netIds })); list.push(key); localStorage.setItem("pcb7:list", JSON.stringify(list));
+// The finished board travels as text: from the worker to the page, and into the browser's storage, so a repeat visit draws it at once
+// instead of routing it again. Only what drawing and the signals use is in it. Stored boards are keyed by the board code's version (filled in
+// by the build) and the viewport; at most 4 sizes are kept, each with the number of its layout variant (which saves a second try if the board itself did not fit).
+const BOARD_VER = "e817ffa796", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"], KEPT = 4;
+const boardKey = (vw, vh) => "pcb7:" + BOARD_VER + ":" + vw + "x" + vh, hintKey = key => key.replace(/:(?=\d+x\d+$)/, ":v:");
+const stored = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+function boardText() { const o = {}; for (const k of KEEP) if (k in B) o[k] = B[k];
+  o.traces = B.traces.map(t => { const { cells, ...r } = t; return r; });   // the grid cells only matter while routing
+  return packBoard({ B: o, Gw, Gh, VAR, ids: netIds }); }
+// a board from text, or null when it is not a whole board of this size: everything the drawing and the signals read must be there
+function readBoard(text, w, h) {
+  const all = Array.isArray, num = (...v) => v.every(Number.isFinite), nums = (a, n) => all(a) && a.length === n && num(...a);
+  try { const o = unpackBoard(text), b = o.B, box = r => nums(r, 4);
+    const ok = o.Gw === Math.ceil(w / CS) && o.Gh === Math.ceil(h / CS) && num(o.VAR) && o.ids instanceof Map && ["parts", "vias", "traces", "leds", "holes"].every(k => all(b[k]))
+      && b.parts.every(P => typeof P.name === "string" && num(P.cx, P.cy) && all(P.list) && P.list.every(q => num(q.x, q.y, q.w, q.h)) && all(P.keep) && P.keep.every(box)
+        && all(P.silk) && P.silk.every(s => s.q ? box(s.q) : nums(s.p, 2)))
+      && b.vias.every(v => num(v.x, v.y, v.r)) && b.holes.every(q => num(q.x, q.y)) && b.traces.every(t => num(t.L, t.w) && all(t.pts) && t.pts.every(p => nums(p, 2)))
+      && b.leds.every(l => { const P = l.ws ? l.pad : l.pad.part; return num(P.cx, P.cy); })
+      && !!b.routes && Object.values(b.routes).every(g => all(g) && g.every(r => num(r.len) && all(r.pts) && r.pts.length > 0 && r.pts.every(p => nums(p, 3)) && nums(r.cum, r.pts.length)));
+    return ok ? o : null;
+  } catch (e) { return null; } }
+function saveBoard(key, text, v) {
+  try { let list; try { list = JSON.parse(localStorage.getItem("pcb7:list")); } catch (e) {}
+    list = (Array.isArray(list) ? list : []).filter(k => k !== key && String(k).startsWith("pcb7:" + BOARD_VER + ":") && localStorage.getItem(k)).slice(1 - KEPT); list.push(key);
+    const keep = new Set(["pcb7:list", ...list, ...list.map(hintKey)]);
+    for (const k of Object.keys(localStorage)) if (/^pcb[67]:/.test(k) && !keep.has(k)) localStorage.removeItem(k);   // older sizes, an older board code
+    localStorage.setItem("pcb7:list", JSON.stringify(list)); localStorage.setItem(hintKey(key), v); localStorage.setItem(key, text);
   } catch (e) {} }   // full or blocked storage: the board is simply routed again next time
 
-function rebuild() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  // the layout viewport, without a classic scrollbar: innerWidth counts the scrollbar, and a canvas that size squeezed into the space
-  // beside it put the switches' click zones up to ~15 px right of the drawn ones (Windows)
-  const vw = root.clientWidth, vh = root.clientHeight; VW = vw; VH = vh;
-  VS = vw < 700 ? vw / 700 : 1;                                  // a phone gets the board drawn 700 px wide and scaled down, so the whole of it is there
-  W = vw / VS; H = vh / VS;
-  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + "px"; cv.style.height = vh + "px";
-  ctx.setTransform(cv.width / vw * VS, 0, 0, cv.height / vh * VS, 0, 0);   // device px per CSS px exactly (dpr 1.25: the canvas is a whole number of pixels)
-  { const a = document.getElementById("board-title").style; a.left = TITLE[0] * VS + "px"; a.top = TITLE[1] * VS + "px";   // the title link follows the drawn title
-    a.width = (TITLE[2] - TITLE[0]) * VS + "px"; a.height = (TITLE[3] - TITLE[1]) * VS + "px"; }
-  trunkCache.clear();
-  if (loadBoard()) { paint(); schedule(); return; }
+// Routes the board for W x H: in the worker, or in the page when there is no worker.
+function routeBoard(hint, wide) {
   const real = Math.random; let s = 0x2545F491;                               // a fixed seed: the same board on every load
   Math.random = () => { s = s + 0x6D2B79F5 | 0; let z = Math.imul(s ^ s >>> 15, 1 | s); z = z + Math.imul(z ^ z >>> 7, 61 | z) ^ z; return ((z ^ z >>> 14) >>> 0) / 4294967296; };
   try {
@@ -2063,23 +2134,91 @@ function rebuild() {
     // The best variant so far is cached (even if imperfect), so the next load builds once.
     // The board does not look at the page: plain text lets a press through (see bareAt); where a link or a card lies over a switch the
     // link wins there, as it does anyway once the page is scrolled. So nothing in the page can change the board.
-    const key = "pcb7:" + BOARD_VER + ":v:" + VW + "x" + VH; let hint = -1; try { hint = +(localStorage.getItem(key) ?? -1); } catch (e) {}
     const N = VARS.length, first = hint >= 0 && hint < N ? hint : 0;
-    const tries = hint >= 0 || innerWidth >= 1440 ? [first] : [first, (first + 1) % N].slice(0, Math.min(2, N));
+    const tries = hint >= 0 || wide ? [first] : [first, (first + 1) % N].slice(0, Math.min(2, N));
     let best = null;
     for (const v of tries) {
-      VAR = v; s = 0x2545F491; const t0 = performance.now(); buildBoard();
+      VAR = v; s = 0x2545F491; const t0 = performance.now(); netIds.clear(); buildBoard();
       { const ov = overlaps(); if (ov.length) (B.fail ||= []).push("overlap " + ov.join(",")); }
       const nf = (B.fail || []).length;
       if (!best || nf < best.nf) best = { nf, v, B, occ, dia, CL, BASE, ids: new Map(netIds) };
       if (!nf) break;
     }
     if (best.B !== B) { ({ B, occ, dia, CL, BASE } = best); VAR = best.v; netIds.clear(); for (const [k, x] of best.ids) netIds.set(k, x); }   // keep the better earlier build, never build it again
-    try { localStorage.setItem(key, best.v); } catch (e) {}
-    paint(); (window.requestIdleCallback || setTimeout)(saveBoard);
   } finally { Math.random = real; }
-  schedule();
 }
+if (IN_WORKER) {                                                              // JOB and WIDTHS stand before this script (routeInWorker)
+  ({ W, H } = JOB); routeBoard(JOB.hint, JOB.wide);
+  postMessage({ text: boardText() }); return;
+}
+// Resolves to the text of the routed board, or to null if there is no worker or it failed.
+let stopWorker = () => {};
+function routeInWorker(job) {
+  return new Promise(done => {
+    let url, wk, late; const end = text => { clearTimeout(late); stopWorker = () => {}; wk && wk.terminate(); url && URL.revokeObjectURL(url); done(text); };
+    try {
+      const m = document.createElement("canvas").getContext("2d"), widths = {};
+      // the widths of the title's lines, and of every character a legend can hold: all of ASCII, and what else the code has (the comments' would only
+      // cost font look-ups). The first use of a glyph is slow, so a few stand for all the ASCII ones: if they are equally wide, the font is monospaced
+      const code = SRC.replace(/\/\*[^]*?\*\/|\/\/.*/g, "").replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), rest = new Set(code.replace(/[\0-~]/g, "")), w = s => m.measureText(s).width;
+      [TITLE_TEXT, TITLE_SUB].forEach((s, i) => { m.font = TITLE_F[i]; widths[TITLE_F[i]] = { [s]: w(s) }; });
+      for (const f of SILK_F) { m.font = f; const o = widths[f] = {}, w0 = w("0"), mono = Math.abs(w("0iMW. /-") - 8 * w0) < .001;
+        for (const c of ascii) o[c] = mono ? w0 : w(c); for (const c of rest) o[c] = w(c); }
+      url = URL.createObjectURL(new Blob(["const JOB = " + JSON.stringify(job) + ", WIDTHS = " + JSON.stringify(widths) + ";\n", SRC], { type: "text/javascript" }));
+      wk = new Worker(url); stopWorker = () => end(null);
+      late = setTimeout(() => end(null), 30000);                // a worker that never answers
+      wk.onerror = e => { e.preventDefault(); end(null); };
+      wk.onmessage = e => {
+        end(e.data.text); };
+    } catch (e) { end(null); }
+  });
+}
+
+// The layout viewport, without a classic scrollbar: innerWidth counts the scrollbar, and a canvas that size squeezed into the space
+// beside it put the switches' click zones up to ~15 px right of the drawn ones (Windows). On a phone it is the height with the URL bar
+// shown: there the board is as high as the screen is without the bar, or a strip at the bottom would have no board once the bar is gone.
+function viewport() {
+  const d = document.createElement("div"), high = u => { d.style.height = "100" + u; return d.offsetHeight; }; d.style.cssText = "position:fixed;visibility:hidden";
+  document.body.append(d); const large = high("lvh"), small = high("svh"); d.remove();
+  return [root.clientWidth, large > small ? Math.max(root.clientHeight, large) : root.clientHeight];
+}
+const scaleCtx = () => ctx.setTransform(cv.width / VW * VS, 0, 0, cv.height / VH * VS, 0, 0);
+// puts a board on the screen: `make` sets B for the new size. If it throws, the board that was there stays.
+function show(vw, vh, make) {
+  const old = { B, Gw, Gh, VAR, W, H, VW, VH, VS, dpr }, ids = [...netIds];
+  dpr = Math.min(window.devicePixelRatio || 1, 2); VW = vw; VH = vh;
+  VS = vw < 700 ? vw / 700 : 1;                                  // a phone gets the board drawn 700 px wide and scaled down, so the whole of it is there
+  W = vw / VS; H = vh / VS;
+  try { make(); paint(); }
+  catch (e) { ({ B, Gw, Gh, VAR, W, H, VW, VH, VS, dpr } = old); netIds.clear(); for (const [k, x] of ids) netIds.set(k, x); throw e; }
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + "px"; cv.style.height = vh + "px";
+  scaleCtx();   // device px per CSS px exactly (dpr 1.25: the canvas is a whole number of pixels)
+  { const a = document.getElementById("board-title").style; a.left = TITLE[0] * VS + "px"; a.top = TITLE[1] * VS + "px";   // the title link follows the drawn title
+    a.width = (TITLE[2] - TITLE[0]) * VS + "px"; a.height = (TITLE[3] - TITLE[1]) * VS + "px"; }
+  schedule(); showStill(); wake();
+  requestAnimationFrame(() => cv.classList.add("on"));           // the fade starts a frame later: started in the frame of a long task, it would be timed from that frame's start and be over at once
+}
+// A new board for the size of the window: from the storage, else from the worker, else routed right here. The board on the screen stays
+// (and stays alive) until the new one is ready. Only the last call counts: it stops the worker of the one before.
+let asked = 0, askedFor = "";
+async function rebuild() {
+  const id = ++asked; stopWorker(); await framed; if (id !== asked) return;
+  const [vw, vh] = viewport(), key = boardKey(vw, vh), vs = vw < 700 ? vw / 700 : 1, w = vw / vs, h = vh / vs;
+  askedFor = vw + "x" + vh;
+  if (B && vw === VW && vh === VH) return;                       // back at the size of the board on the screen
+  const v = Number(stored(hintKey(key)) ?? -1), hint = Number.isInteger(v) && v < VARS.length ? v : -1, wide = innerWidth >= 1440, route = () => routeInWorker({ W: w, H: h, hint, wide });
+  const save = () => { const t = text || boardText(), v = VAR; (window.requestIdleCallback || setTimeout)(() => saveBoard(key, t, v)); };
+  let text = stored(key), made = text ? null : route();           // the worker need not wait for the page's font
+  await painted; if (id !== asked) return;
+  if (text) { const o = readBoard(text, w, h); if (o) try { adopt(vw, vh, o, true); return; } catch (e) {}
+    try { localStorage.removeItem(key); } catch (e) {} made = route(); }                      // a damaged board: away with it
+  text = await made; if (id !== asked) return;
+  if (text) { const o = readBoard(text, w, h); if (o) try { adopt(vw, vh, o, false); save(); return; } catch (e) {} text = null; }
+  show(vw, vh, () => routeBoard(hint, wide)); save();
+}
+function adopt(vw, vh, o, cached) { show(vw, vh, () => { ({ Gw, Gh, VAR } = o); netIds.clear(); for (const [k, x] of o.ids) netIds.set(k, x);
+  B = o.B; B.cached = cached; if (!B.fail) delete B.fail; }); }   // (B.comps, a check-only hook, exists only after a build in the page)
 
 /* ======================= page wiring ======================= */
 const themeBtn = document.querySelector(".theme"), NEXT = { auto: "light", light: "dark", dark: "auto" },
@@ -2090,9 +2229,9 @@ const scheme = t => t === "auto" ? (darkMq.matches ? "dark" : "light") : t;
 let shown = null;
 function setTheme(t) { root.dataset.theme = t; themeBtn.querySelector(".lbl").textContent = NAMES[t];
   themeBtn.setAttribute("aria-label", NAMES[t] + ", switch to " + NAMES[NEXT[t]].toLowerCase());
-  if (scheme(t) === shown) return; shown = scheme(t); readColours(); if (B) paint();
+  if (scheme(t) === shown) return; shown = scheme(t); readColours(); if (B) { paint(); showStill(); }
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--board").trim(); }   // a phone's address bar in the board's colour
-let tellT, themePending = false;
+let tellT;
 // the theme changes in a circle that grows from (x, y)
 function themeStart(x, y) {
   const swap = () => { setTheme(NEXT[root.dataset.theme]); try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} };   // remembered for the next visit
@@ -2109,7 +2248,7 @@ themeBtn.onclick = () => { const r = themeBtn.getBoundingClientRect(); themeStar
 addEventListener("pointermove", e => { if (!mouse.on) { mouse.sx = e.clientX / VS; mouse.sy = e.clientY / VS; } mouse.x = e.clientX / VS; mouse.y = e.clientY / VS; mouse.on = true; });
 root.addEventListener("pointerleave", () => { mouse.on = false; });
 // the tactile switches of the board answer to a press on the bare background (easter eggs: the page itself is not affected).
-// The whole body of a switch counts. Held for 2 s a button latches down (a ring fills, then a ripple) and is let go by pressing it again.
+// The whole body of a switch counts. Held for HOLD ms (1 s) a button latches down (a ripple, then a lock dot) and is let go by pressing it again.
 // "Bare" is wherever nothing that reacts is under the pointer: plain text lets the press through to the switch (so the board need not know
 // where the text is), only a link, a button or a card takes it.
 const bareAt = (t, x, y) => t === document.documentElement || t === document.body || t === cv
@@ -2128,22 +2267,23 @@ addEventListener("blur", () => [...down.keys()].forEach(release));              
 addEventListener("pointermove", e => { root.style.cursor = bare(e) && swAt(e.clientX / VS, e.clientY / VS) ? "pointer" : "";
   if (e.pointerType === "mouse" && !e.buttons && down.size) [...down.keys()].forEach(release); });
 darkMq.addEventListener("change", () => setTheme(root.dataset.theme));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; wake(); } });
+reduce.addEventListener("change", () => { last = 0; dirty = true; showStill(); wake(); });   // the signals stop where they are and go on from there
+cv.addEventListener("contextrestored", () => { if (B) { scaleCtx(); paint(); showStill(); } });   // nothing else would draw it until the next signal
 // a resize keeps the drawn board as it is (cropped, at its own scale; the switches and the lens still match it) and builds the new one
 // once the size has settled; a change that leaves the layout viewport as it was (a phone's URL bar) builds nothing
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (root.clientWidth !== VW || root.clientHeight !== VH) rebuild(); }, 250); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (viewport().join("x") !== askedFor) rebuild(); }, 250); });
 const grid = document.querySelector(".grid");
 grid.addEventListener("pointermove", e => { for (const c of grid.children) { const r = c.getBoundingClientRect();
   c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); } });
 
 if (!["auto", "light", "dark"].includes(root.dataset.theme)) root.dataset.theme = "auto";   // set in <head> (storage or address)
-if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // an old #theme link: a clean address
+if (/^#(auto|light|dark)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);   // a #theme link: a clean address (the sections' own #links stay)
 readColours(); setTheme(root.dataset.theme);
-if (!reduce.matches) { running = true; requestAnimationFrame(frame); }
-// the text and the cards appear at once; the board is routed right after the first paint, and fades in. The fade starts a frame after the
-// build: started in the frame of a long build, it would be timed from that frame's start and be over at once
-const fontsOk = Promise.race([Promise.all([document.fonts.load('400 1em Onest'), document.fonts.load('700 1em Onest')]).catch(() => 0), new Promise(r => setTimeout(r, 1500))]);   // the text shows before the board is built (a long build would hold the font back)
-fontsOk.then(() => requestAnimationFrame(() => setTimeout(() => { rebuild(); ready = true; if (reduce.matches) ctx.drawImage(base, 0, 0, W, H);
-  requestAnimationFrame(() => cv.classList.add("on")); }, 0)));
+// the text and the cards appear at once; the board is routed meanwhile, and fades in after the first paint
+const fontsOk = Promise.race([Promise.all([document.fonts.load('400 1em Onest'), document.fonts.load('700 1em Onest')]).catch(() => 0), new Promise(r => setTimeout(r, 1500))]);   // the text shows before the board (drawn in the page, or even routed there, it would hold the font back)
+const frameDone = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))), framed = frameDone(), painted = fontsOk.then(frameDone);
+rebuild();
 })();
 </script>
 </body>
