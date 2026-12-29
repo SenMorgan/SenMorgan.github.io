@@ -20,6 +20,7 @@
     - Test pads only receive: the chips' output signals are shown running to them; nothing on the page is injected from outside.
 -->
 <title>Arsenii Kuzin · Full-Stack &amp; Embedded SW Developer</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Arsenii Kuzin", "alternateName": "SenMorgan", "url": "https://morgans.cz/", "image": "https://morgans.cz/og.jpg", "jobTitle": "Full-Stack & Embedded Software Developer", "address": {"@type": "PostalAddress", "addressLocality": "Brno", "addressCountry": "CZ"}, "sameAs": ["https://www.linkedin.com/in/arseniikuzin/", "https://github.com/SenMorgan", "https://www.youtube.com/@SenMorgan", "https://t.me/Sen_Morgan"]}</script>
 <script>   /* the theme before the first paint: the one chosen on an earlier visit (browser storage), or #light / #dark in the address for this visit */
   try { const ok = ["auto", "light", "dark"], h = location.hash.slice(1), s = localStorage.getItem("theme");
     document.documentElement.dataset.theme = ok.includes(h) ? h : ok.includes(s) ? s : "auto"; } catch (e) {}
@@ -65,7 +66,7 @@
       --pad: 176, 142, 74; --silk: 228, 228, 220; --copper: 205, 135, 75; --core: #2a2418;
       --pulse: 110, 235, 160; --led: 74, 222, 128;
       --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --link: #5fd893; --accent-rgb: 95, 216, 147;
-      --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.035); --card-hover: rgba(255, 255, 255, 0.06); --surface-hover: rgba(26, 30, 33, 0.96);
+      --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.05); --card-hover: rgba(255, 255, 255, 0.08); --surface-hover: rgba(26, 30, 33, 0.96);
       --rim: rgba(95, 216, 147, 0.2); --rule: rgba(255, 255, 255, 0.08);
       --shadow: 0 8px 30px rgba(0, 0, 0, .35);
       --chip: rgba(95, 216, 147, 0.1); --glow: rgba(255, 255, 255, 0.07);
@@ -76,7 +77,7 @@
       --pad: 176, 142, 74; --silk: 228, 228, 220; --copper: 205, 135, 75; --core: #2a2418;
       --pulse: 110, 235, 160; --led: 74, 222, 128;
       --text: #e6ece8; --muted: #95a39b; --accent: #5fd893; --link: #5fd893; --accent-rgb: 95, 216, 147;
-      --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.035); --card-hover: rgba(255, 255, 255, 0.06); --surface-hover: rgba(26, 30, 33, 0.96);
+      --scrim: rgba(17, 19, 21, 0.78); --card: rgba(255, 255, 255, 0.05); --card-hover: rgba(255, 255, 255, 0.08); --surface-hover: rgba(26, 30, 33, 0.96);
       --rim: rgba(95, 216, 147, 0.2); --rule: rgba(255, 255, 255, 0.08);
       --shadow: 0 8px 30px rgba(0, 0, 0, .35);
       --chip: rgba(95, 216, 147, 0.1); --glow: rgba(255, 255, 255, 0.07);
@@ -146,8 +147,27 @@
     border: 1.5px solid var(--accent); }
   .oss li:last-child { border-bottom: 1px solid var(--rule); }
 
+  /* compact lists: the smaller projects and the recent activity */
+  .sub { margin: 34px 0 10px; font-size: .92rem; font-weight: 600; color: var(--muted); }
+  .rows { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .92rem; }
+  .rows li { padding: 10px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .rows li:last-child { border-bottom: 1px solid var(--rule); }
+  .rows.more li > a:first-child { color: var(--text); font-weight: 600; text-decoration: none; }
+  .rows.more li > a:first-child:hover { text-decoration: underline; }
+  .rows.more li > span { display: block; margin-top: 2px; }
+  .rows.act time { display: block; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .note { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--rule); border-radius: 6px; font-size: .75rem; font-style: normal; }
+  @media (min-width: 700px) {
+    .rows.more li { display: grid; grid-template-columns: 290px 1fr; column-gap: 16px; align-items: baseline; }
+    .rows.more li > a:first-child, .rows.more .note { grid-area: 1 / 1; }
+    .rows.more .note { justify-self: end; }
+    .rows.more li > span { grid-area: 1 / 2; margin-top: 0; }
+    .rows.act li { display: grid; grid-template-columns: 104px 1fr; column-gap: 16px; align-items: baseline; }
+    .rows.act time { font-size: inherit; }
+  }
+
   /* projects: cards whose rim follows the cursor */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }   /* four cards: two by two, one column on a phone */
   .project { position: relative; display: flex; flex-direction: column; padding: 20px; border-radius: 14px; color: inherit;
     text-decoration: none; background: var(--card); border: 1px solid var(--rim); box-shadow: var(--shadow);
     transition: background .2s; }
@@ -236,65 +256,65 @@
   </header>
   <section id="about"><h2>About</h2>
     <p class="lead">
-      Open-source developer: Home Assistant integrations, model-railway control and ESP32 firmware
-      for my own smart-home devices.
+      Full-stack and embedded developer from Brno. At work I lead two projects: the cloud side of a
+      parcel-locker platform that runs across the Czech Republic (AWS services in Python, embedded Linux
+      in the lockers), and an edge + cloud system that controls real hardware in the field: Python services
+      on industrial PCs, firmware and web interfaces. Embedded since 2015, starting with automotive electronics.
     </p>
     <p class="lead">
-      At work I build edge + cloud systems that control real hardware in the field: Python services
-      on industrial PCs, firmware and web interfaces. Embedded since 2015, starting with automotive
-      electronics.
+      In my own time I work on open source: I contribute to Home Assistant core and write integrations
+      for it, build model-railway control software and ESP32 firmware for my own smart-home devices.
+      I like devices that work locally and securely, without a vendor cloud.
     </p>
     <div class="tags stack">
       <span class="tag">Python</span><span class="tag">C/C++</span><span class="tag">TypeScript</span>
       <span class="tag">FastAPI</span><span class="tag">React</span><span class="tag">Docker</span>
       <span class="tag">Linux</span><span class="tag">ESP32</span><span class="tag">STM32</span>
-      <span class="tag">Home Assistant</span>
+      <span class="tag">Home Assistant</span><span class="tag">MQTT</span>
     </div>
 
     </section>
-  <section id="oss"><h2>Open source</h2><ul class="oss">
+  <section id="oss"><h2>Contributions</h2><ul class="oss">
       <li><strong>Home Assistant custom integrations:</strong> <a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/EX-HABridge">EX-HABridge</a> for DCC-EX model railways, available in the <a target="_blank" rel="noopener noreferrer" href="https://github.com/hacs/default/pull/4117">Home Assistant Marketplace</a>.</li>
+      <li><strong>Home Assistant core:</strong> the Foreca weather integration now requests unrounded data (<a target="_blank" rel="noopener noreferrer" href="https://github.com/home-assistant/core/pull/199963">#199963</a>).</li>
       <li><strong>Home Assistant voice intents:</strong> Russian language fixes in OHF-Voice/intents (<a target="_blank" rel="noopener noreferrer" href="https://github.com/OHF-Voice/intents/pull/1248">#1248</a>, <a target="_blank" rel="noopener noreferrer" href="https://github.com/OHF-Voice/intents/pull/1253">#1253</a>).</li>
-      <li><strong>Clawdmeter:</strong> support for the Waveshare ESP32-S3 3.5&quot; touch-display board (<a target="_blank" rel="noopener noreferrer" href="https://github.com/HermannBjorgvin/Clawdmeter/pull/305">#305</a>).</li>
-      <li>Other ESP32 projects, listed below and on <a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan?tab=repositories">GitHub</a>.</li>
+      <li><strong>Clawdmeter:</strong> support for the Waveshare ESP32-S3 3.5&quot; touch-display board (<a target="_blank" rel="noopener noreferrer" href="https://github.com/HermannBjorgvin/Clawdmeter/pull/305">#305</a>), a reset-time display setting (<a target="_blank" rel="noopener noreferrer" href="https://github.com/HermannBjorgvin/Clawdmeter/pull/319">#319</a>) and a larger BLE MTU so payloads go out as single writes (<a target="_blank" rel="noopener noreferrer" href="https://github.com/HermannBjorgvin/Clawdmeter/pull/347">#347</a>).</li>
+      <li><strong>Seeed nRF52 Arduino core:</strong> bootloader file names and a duplicated QSPI pin for the XIAO boards (<a target="_blank" rel="noopener noreferrer" href="https://github.com/Seeed-Studio/Adafruit_nRF52_Arduino/pull/1">#1</a>, <a target="_blank" rel="noopener noreferrer" href="https://github.com/Seeed-Studio/Adafruit_nRF52_Arduino/pull/2">#2</a>).</li>
+      <li>Other ESP32 projects, <a href="#projects">listed below</a> and on <a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan?tab=repositories">GitHub</a>.</li>
     </ul></section>
-  <section id="projects"><h2>Projects</h2><div class="grid">
+  <section id="activity"><h2>Recent activity</h2><ul class="rows act"><li><time datetime="2026-12-28">28 Dec 2026</time><span>PR merged in <a href="https://github.com/home-assistant/core/pull/199963" target="_blank" rel="noopener noreferrer">home-assistant/core</a>: Request unrounded weather data in Foreca</span></li><li><time datetime="2026-12-27">27 Dec 2026</time><span>Released <a href="https://github.com/SenMorgan/CP4-Doorbell-Local/releases/tag/v5.0.0" target="_blank" rel="noopener noreferrer">CP4-Doorbell-Local v5.0.0</a></span></li><li><time datetime="2026-12-27">27 Dec 2026</time><span>Released <a href="https://github.com/SenMorgan/Nixie-Clock-IV18/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">Nixie-Clock-IV18 v2.0.0</a></span></li><li><time datetime="2026-12-27">27 Dec 2026</time><span>PR merged in <a href="https://github.com/HermannBjorgvin/Clawdmeter/pull/347" target="_blank" rel="noopener noreferrer">HermannBjorgvin/Clawdmeter</a>: firmware: raise the BLE MTU to 517 so payloads go out as single writes</span></li><li><time datetime="2026-12-26">26 Dec 2026</time><span>Released <a href="https://github.com/SenMorgan/Smart-Blinds/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">Smart-Blinds v2.0.0</a></span></li></ul></section>
+  <section id="projects"><h2>Personal projects</h2><div class="grid">
+      <a target="_blank" rel="noopener noreferrer" class="project" href="https://www.youtube.com/live/wojtkR_xTho">
+        <h3>GridPulse Czechia<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
+        <p>24/7 YouTube livestream of the Czech power grid: live load, generation, cross-border flows, frequency and price on a map of the country.</p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">PostgreSQL</span><span class="tag">Docker</span></div>
+      </a>
       <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/Interactive-CZ-Map">
         <h3>Interactive CZ Map<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
         <p>LED map of the Czech Republic showing 1,000+ parcel lockers in real time, flashing on every drop-off and pick-up. ESP32, AWS IoT, MQTT, OTA.</p>
         <div class="tags"><span class="tag">C++</span><span class="tag">ESP32</span><span class="tag">AWS IoT</span></div>
       </a>
-      <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/Home-Assistant-Config">
-        <h3>Smart home on Home Assistant<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
-        <p>Some of the devices are my own designs. The full configuration is public for inspiration.</p>
-        <div class="tags"><span class="tag">YAML / Jinja</span><span class="tag">Home Assistant</span></div>
-      </a>
       <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/EX-HABridge">
         <h3>EX-HABridge<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
         <p>Control and monitor a DCC-EX model railway command station from Home Assistant.</p>
-        <div class="tags"><span class="tag">Python</span><span class="tag">Home Assistant</span></div>
+        <div class="tags"><span class="tag">Python</span><span class="tag">Home Assistant</span><span class="tag">HACS</span></div>
       </a>
-      <a target="_blank" rel="noopener noreferrer" class="project" href="/Electrical-Panel-Label-Generator/">
-        <h3>Electrical Panel Label Generator<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
-        <p>Web tool to design and print labels for DIN-rail breakers. Runs in the browser.</p>
-        <div class="tags"><span class="tag">JavaScript</span><span class="tag">Browser</span></div>
-      </a>
-      <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/Smart-Blinds">
-        <h3>Smart Blinds<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
-        <p>Motorized roller blinds controller on ESP8266 with MQTT control.</p>
+      <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/Nixie-Clock-IV18">
+        <h3>Nixie Clock IV-18<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
+        <p>Desk clock on a Soviet IV-18 vacuum fluorescent tube. NTP time, scrolling messages, and a radar sensor that switches the tube off in an empty room.</p>
         <div class="tags"><span class="tag">C++</span><span class="tag">ESP8266</span><span class="tag">MQTT</span></div>
       </a>
-      <a target="_blank" rel="noopener noreferrer" class="project" href="https://github.com/SenMorgan/Air-Quality-Station">
-        <h3>Air Quality Station<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
-        <p>Indoor air-quality station on ESP8266 and Bosch BME680 (BSEC IAQ), reporting to Home Assistant over MQTT.</p>
-        <div class="tags"><span class="tag">C++</span><span class="tag">ESP8266</span><span class="tag">MQTT</span></div>
-      </a>
-      <a target="_blank" rel="noopener noreferrer" class="project" href="https://youtu.be/9Q2JGkLvhRo">
-        <h3>Voice-controlled car<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></h3>
-        <p>My first car, controlled through a mobile voice assistant: remote engine start/stop and light control.</p>
-        <div class="tags"><span class="tag">Automotive</span><span class="tag">Voice assistant</span></div>
-      </a>
-    </div></section>
+    </div><h3 class="sub">More</h3><ul class="rows more">
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/Pool-Thermometer">Pool Thermometer</a><span>Solar-powered pool thermometer on an ESP-01. Wakes from deep sleep, is online in 1.5 s and adapts its sleep interval to the battery.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/Smart-Blinds">Smart Blinds</a><span>Motorized roller blinds controller on ESP8266 with MQTT control. <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=GBTNqRHPXcc">video</a></span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/Air-Quality-Station">Air Quality Station</a><span>Indoor air-quality station on ESP8266 and Bosch BME680 (BSEC IAQ), reporting to Home Assistant over MQTT.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="/Electrical-Panel-Label-Generator/">Electrical Panel Label Generator</a><span>Web tool to design and print labels for DIN-rail breakers. Runs in the browser.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://youtu.be/9Q2JGkLvhRo">Voice-controlled car</a><span>My first car, controlled through a mobile voice assistant: remote engine start/stop and light control.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/Home-Assistant-Config">Home Assistant configuration</a><em class="note">archived</em><span>My former smart-home configuration, kept for inspiration.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/HA-Device-Kit">HA-Device-Kit</a><span>Rules, a header-only C++17 library and contract tests for home-made Home Assistant devices on ESP8266 and ESP32.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/CP4-Doorbell-Local">CP4-Doorbell-Local</a><span>Runs an EZVIZ CP4 video doorbell fully locally with Home Assistant: MQTT discovery and go2rtc streams.</span></li>
+      <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/Solar-Inverter-Monitor">Solar Inverter Monitor</a><span>On-grid solar inverter monitor on ESP8266 and INA226, reporting to Home Assistant over MQTT.</span></li>
+    </ul></section>
   </main>
   <footer>© 2026 Arsenii Kuzin. <a target="_blank" rel="noopener noreferrer" href="https://github.com/SenMorgan/SenMorgan.github.io">Source on GitHub</a></footer>
 </div>
@@ -2098,7 +2118,7 @@ const unpackBoard = text => {
 // The finished board travels as text: from the worker to the page, and into the browser's storage, so a repeat visit draws it at once
 // instead of routing it again. Only what drawing and the signals use is in it. Stored boards are keyed by the board code's version (filled in
 // by the build) and the viewport; at most 4 sizes are kept, each with the number of its layout variant (which saves a second try if the board itself did not fit).
-const BOARD_VER = "b2dd337c65", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"], KEPT = 4;
+const BOARD_VER = "1919bb2812", KEEP = ["parts", "vias", "traces", "routes", "allRoutes", "leds", "holes", "fail"], KEPT = 4;
 const boardKey = (vw, vh) => "pcb7:" + BOARD_VER + ":" + vw + "x" + vh, hintKey = key => key.replace(/:(?=\d+x\d+$)/, ":v:");
 const stored = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 function boardText() { const o = {}; for (const k of KEEP) if (k in B) o[k] = B[k];
@@ -2285,6 +2305,33 @@ readColours(); setTheme(root.dataset.theme);
 const fontsOk = Promise.race([Promise.all([document.fonts.load('400 1em Onest'), document.fonts.load('700 1em Onest')]).catch(() => 0), new Promise(r => setTimeout(r, 1500))]);   // the text shows before the board (drawn in the page, or even routed there, it would hold the font back)
 const frameDone = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))), framed = frameDone(), painted = fontsOk.then(frameDone);
 rebuild();
+})();
+</script>
+<script>
+/* Recent activity. The rows in the markup were put there by the build; a daily job refreshes activity.json next to this page, and its
+   list replaces them. Any failure leaves the rows as they are. Opened from a file, the page asks for nothing. */
+(() => {
+  const list = document.querySelector("#activity ul");
+  if (!list || location.protocol === "file:") return;
+  const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), ROWS = 6;
+  const KINDS = new Map([["pr", "PR merged in "], ["release", "Released "], ["repo", "New repository "]]);
+  const text = (v, max) => typeof v === "string" && [...v].length <= max;
+  const el = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; return e; };
+  const actRow = it => {                                    // the same rules and the same markup as activity_rows() of the build
+    if (!it || !KINDS.has(it.kind) || !text(it.date, 10) || !text(it.repo, 200) || !text(it.title, 200) || !text(it.url, 500)) return null;
+    const d = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(it.date);
+    if (!d || !/^[\w.-]+\/[\w.-]+$/.test(it.repo) || !it.url.startsWith("https://github.com/") || (!it.title && it.kind !== "repo")) return null;
+    const li = document.createElement("li"), when = el("time", +d[3] + " " + MONTHS[d[2] - 1] + " " + d[1]);
+    const name = it.kind === "pr" ? it.repo : it.repo.split("/")[1];
+    const link = el("a", it.kind === "release" ? name + " " + it.title : name), what = el("span", KINDS.get(it.kind));
+    when.dateTime = it.date; link.href = it.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    what.append(link, it.kind === "pr" ? ": " + it.title : "");
+    li.append(when, what); return li;
+  };
+  fetch("activity.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(data => {
+    const rows = (data && Array.isArray(data.items) ? data.items : []).map(actRow).filter(Boolean).slice(0, ROWS);
+    if (rows.length) { list.replaceChildren(...rows); list.closest("section").hidden = false; }
+  }).catch(() => {});
 })();
 </script>
 </body>

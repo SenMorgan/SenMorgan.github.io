@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "date": "2026-12-28",
+   "kind": "pr",
+   "repo": "home-assistant/core",
+   "title": "Request unrounded weather data in Foreca",
+   "url": "https://github.com/home-assistant/core/pull/199963"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "release",
+   "repo": "SenMorgan/CP4-Doorbell-Local",
+   "title": "v5.0.0",
+   "url": "https://github.com/SenMorgan/CP4-Doorbell-Local/releases/tag/v5.0.0"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "release",
+   "repo": "SenMorgan/Nixie-Clock-IV18",
+   "title": "v2.0.0",
+   "url": "https://github.com/SenMorgan/Nixie-Clock-IV18/releases/tag/v2.0.0"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "pr",
+   "repo": "HermannBjorgvin/Clawdmeter",
+   "title": "firmware: raise the BLE MTU to 517 so payloads go out as single writes",
+   "url": "https://github.com/HermannBjorgvin/Clawdmeter/pull/347"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "release",
+   "repo": "SenMorgan/Smart-Blinds",
+   "title": "v2.0.0",
+   "url": "https://github.com/SenMorgan/Smart-Blinds/releases/tag/v2.0.0"
+  }
+ ]
+}
