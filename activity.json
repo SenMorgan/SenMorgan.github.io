@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "date": "2026-12-30",
+   "kind": "pr",
+   "repo": "zigpy/zha-device-handlers",
+   "title": "Decode 15-byte voltage/current datapoint of Hiking DDS238-2 power meter",
+   "url": "https://github.com/zigpy/zha-device-handlers/pull/5743"
+  },
+  {
    "date": "2026-12-28",
    "kind": "pr",
    "repo": "home-assistant/core",
@@ -34,13 +41,6 @@
    "repo": "SenMorgan/Smart-Blinds",
    "title": "v2.0.0",
    "url": "https://github.com/SenMorgan/Smart-Blinds/releases/tag/v2.0.0"
-  },
-  {
-   "date": "2026-12-26",
-   "kind": "release",
-   "repo": "SenMorgan/Pool-Thermometer",
-   "title": "v2.0.0",
-   "url": "https://github.com/SenMorgan/Pool-Thermometer/releases/tag/v2.0.0"
   }
  ]
 }
